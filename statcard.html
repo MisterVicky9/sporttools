@@ -85,6 +85,8 @@
     box-shadow:0 4px 16px rgba(0,0,0,0.18);
     transform-origin: top left;
   }
+  #wm{position:absolute;right:14px;bottom:8px;display:none;align-items:center;gap:5px;font:600 12px Arial,sans-serif;color:#000;opacity:.4;pointer-events:none}
+  #wm svg{width:11px;height:11px;fill:currentColor}
   .header{
     background:var(--primary);
     padding:22px 34px;
@@ -129,7 +131,7 @@
   }
   table{
     width:100%; border-collapse:collapse;
-    table-layout:fixed;            /* every stat column gets the same width */
+    table-layout:fixed;
   }
   thead td.stat-col, tbody td.label-cell{ width:128px; }
   thead td{ overflow-wrap:anywhere; }
@@ -238,7 +240,52 @@
   }
   .col-thumb img{ width:100%; height:100%; object-fit:cover; }
 
-  /* ---- Percentile Bars card style (Savant-style) ---- */
+  #draftView{ display:none; }
+  .dv-hd > div[contenteditable], .dv-rl{ outline:none; }
+  #draftBlocks{ margin-top:10px; }
+  .yb{ border:1px solid #cfe0e3; border-radius:12px; background:#eef5f7; padding:12px; margin-bottom:12px; }
+  .yb .yh{ display:flex; align-items:center; gap:8px; }
+  .yb .yh span{ font-size:12px; font-weight:800; letter-spacing:.06em; color:#3A6A72; }
+  .yb .yh input{ width:80px; padding:6px; font-size:15px; font-weight:700; }
+  .yb .yh .rm{ margin-left:auto; }
+  .yb table{ width:100%; border-collapse:collapse; table-layout:fixed; margin-top:8px; }
+  .yb th{ background:none; color:#3A6A72; font-size:11px; text-align:left; padding:0 4px 4px; border-bottom:2px solid #3A9098; font-weight:700; }
+  .yb td{ padding:4px 3px 0; border:0; text-align:left; font-size:13px; font-weight:400; }
+  .yb input, .yb select{ width:100%; padding:6px 4px; border:1px solid #ccc; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0; background:#fff; }
+  .yb input[type=checkbox]{ width:auto; }
+  .yb .rm{ background:none; border:none; color:#c0392b; font-size:15px; cursor:pointer; padding:0 4px; margin:0; width:auto; }
+  .yb .lnk{ background:none; border:none; color:#3A9098; font-size:13px; font-weight:600; text-decoration:underline; cursor:pointer; padding:0; margin:10px 14px 0 0; width:auto; }
+  .yb .adv{ display:none; } .yb .adv.open{ display:block; }
+  .yb input[type=number]{ -moz-appearance:textfield; } .yb input[type=number]::-webkit-inner-spin-button, .yb input[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+  .controls.wide{ max-width:480px; flex-basis:480px; }
+  #card.draft-view #statTable{ display:none; }
+  #card.draft-view #draftView{ display:block; }
+  .hd-title{ flex:1 1 auto; min-width:0; }
+  #draftSub{ display:none; color:#fff; opacity:.85; font-size:14px; letter-spacing:.5px; text-transform:uppercase; margin-top:4px; outline:none; }
+  #card.draft-view #draftSub{ display:block; }
+  .dv-row{ display:grid; grid-template-columns:86px repeat(var(--dn,4),1fr); }
+  .dv-row > div{ min-width:0; }
+  .dv-hd > div{ background:var(--primary); color:#fff; font-weight:800; font-size:22px; text-align:center; padding:14px 8px; }
+  .dv-hd > div.dv-rl{ background:#0f0f0f; font-size:12px; letter-spacing:.5px; padding:18px 4px; }
+  .dv-row.dv-body > div{ border-top:2px solid #0f0f0f; padding:8px; display:flex; flex-direction:column; justify-content:center; min-height:64px; border-left:1px solid #ddd; background:#fff; }
+  .dv-row.dv-body > div.dv-rn{ background:#f3f3f3; color:#111; font-weight:800; font-size:22px; align-items:center; border-left:0; }
+  .dp{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:3px 0; padding:2px 5px; border:2px solid transparent; border-radius:6px; cursor:pointer; }
+  .dp .dn{ font-weight:700; font-size:14px; color:#111; }
+  .dp .dm{ font-size:12px; font-weight:700; color:var(--primary); white-space:nowrap; }
+  .dp.t-bust{ background:rgba(255,40,40,.35); } .dp.t-depth{ background:rgba(255,150,0,.38); }
+  .dp.t-role{ background:rgba(255,225,0,.45); } .dp.t-legit{ background:rgba(40,180,70,.38); } .dp.t-goat{ background:rgba(40,110,255,.35); }
+  .dp.inj{ border:2px dotted #d00; }
+  .dp .ar{ margin-left:6px; font-size:19px; line-height:14px; text-shadow:0 0 2px #111,0 0 2px #111,0 0 1px #111; }
+  .dv-empty{ color:#bbb; text-align:center; }
+  .dv-row.dv-body > div{ position:relative; }
+  .dv-hd > div[contenteditable]{ outline:none; }
+
+  .dv-legend{ display:flex; align-items:center; gap:8px; padding:10px 20px; border-top:2px solid #0f0f0f; font-size:13px; font-weight:700; color:#111; white-space:nowrap; background:#fff; }
+  .dv-legend .sw{ display:inline-block; width:28px; height:16px; border-radius:5px; margin-left:14px; }
+  .dv-legend .sw:first-child{ margin-left:0; }
+  .dv-legend .sw.inj{ border:2px dotted #d00; } .dv-legend .ar{ margin-left:14px; font-size:19px; line-height:16px; text-shadow:0 0 2px #111,0 0 2px #111,0 0 1px #111; }
+  .dv-legend [contenteditable]{ outline:none; }
+  .dv-legend .fn{ margin-left:auto; font-weight:400; }
   #card.percentile-view .col-thumb.has-photo,
   #card.percentile-view .photo-frame.has-photo{
     border-radius:50%;
@@ -290,14 +337,14 @@
 
     <h3 style="margin-top:20px;">Header Photo</h3>
     <div class="upload-box" onclick="triggerPhotoUpload('main')">
-      Click to upload the header photo (PNG/JPG)
+      Upload header photo (PNG/JPG)
     </div>
     <input type="file" id="photoInput" accept="image/*">
 
     <h3 style="margin-top:20px;">Rows &amp; Columns</h3>
     <button onclick="addRow()">+ Add Row</button>
     <button class="secondary" onclick="addColumn()">+ Add Column</button>
-    <div class="hint">Click any title, header, or stat cell directly on the card to edit it. Each column has its own small photo box for a headshot — click it to add or replace that player's photo, great for comparing multiple players side by side. Use the color square under each label to recolor that column's numbers. Hover a row to see its remove (×) button.</div>
+    <div class="hint">Click any title, header or stat cell on the card to edit it. Click a column's photo box to add a headshot. The color square under each label recolors that column's numbers.</div>
 
     <h3 style="margin-top:20px;">Stat Template</h3>
     <select id="templateSelect">
@@ -305,42 +352,56 @@
       <option value="slash">Slash Line (AVG/OBP/SLG/OPS)</option>
       <option value="discipline">Plate Discipline (BB%/K%/BB:K/K-BB%/TTO%/HR%)</option>
       <option value="full">Full Sabermetric (all of the above + ISO/BABIP/wOBA)</option>
-      <option value="pitchingBasic">Pitching — Basic (ERA/W/L/IP/SO/BB/WHIP)</option>
-      <option value="pitchingAdvanced">Pitching — Advanced (K/9, BB/9, FIP, ERA-, FIP-, etc.)</option>
-      <option value="pitchingBlend">Pitching — Blend (ERA, FIP, IP, K/9, BB/9, HR/9, K-BB%, ERA-, FIP-)</option>
+      <option value="pitchingBasic">Pitching: Basic (ERA/W/L/IP/SO/BB/WHIP)</option>
+      <option value="pitchingAdvanced">Pitching: Advanced (K/9, BB/9, FIP, ERA-, FIP-, etc.)</option>
+      <option value="pitchingBlend">Pitching: Blend (ERA, FIP, IP, K/9, BB/9, HR/9, K-BB%, ERA-, FIP-)</option>
       <option value="statcast">Statcast Percentile Comparison (blank)</option>
     </select>
     <button onclick="loadTemplate()">Load Template</button>
-    <div class="hint">Loading a template replaces all current rows with that template's stat labels (values reset to 0) — it keeps your current columns as-is. The Statcast template auto-switches the card to Percentile Bars style below and starts blank — add your own stat rows with any label you want.</div>
+    <div class="hint">Loading a template replaces all rows with its stat labels (values reset to 0). Columns are kept. The Statcast template switches the card to Percentile Bars.</div>
 
     <h3 style="margin-top:20px;">Card Style</h3>
     <select id="cardStyleSelect" onchange="setCardStyle(this.value)">
       <option value="table">Table (rows &amp; columns)</option>
       <option value="percentile">Percentile Bars (Savant-style)</option>
+      <option value="draft">Draft Picks by Round</option>
     </select>
-    <div class="hint">In Percentile Bars mode, each row shows a small editable number next to the bar for the actual stat value (e.g. ".270" or "94 mph"), plus the percentile bar itself — drag anywhere on the bar to slide it to a value, or click the badge and type a number directly; both stay in sync automatically. Everything here is entered by hand; nothing is calculated for you.</div>
+    <div class="hint">In Percentile Bars mode, drag the bar or type in the badge to set a value. The number next to the bar is the actual stat, entered by hand.</div>
+
+    <h3 style="margin-top:20px;">Watermark</h3>
+    <input type="text" id="wmText" placeholder="@username" oninput="updateWM()" style="width:100%;box-sizing:border-box;">
+    <label style="display:block;margin-top:6px;"><input type="checkbox" id="wmX" onchange="updateWM()"> X logo</label>
+
+    <div id="draftControls" style="display:none;">
+      <h3 style="margin-top:20px;">Draft Picks</h3>
+      <button onclick="draftAddYear()">+ Add Year</button>
+      <select id="draftOrder" onchange="draft.order=this.value;renderDraft()" style="margin-top:10px;"><option value="asc">Oldest year first</option><option value="desc">Newest year first</option></select>
+      <div id="draftBlocks"></div>
+      <button class="secondary" onclick="document.getElementById('draftPaste').style.display = document.getElementById('draftPaste').style.display === 'none' ? 'block' : 'none'">Paste Picks</button>
+      <div id="draftPaste" style="display:none;"><textarea id="draftInput" rows="4" placeholder="2026 1 Jeremiyah Love 3 RB" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:6px;font:13px monospace;margin-top:8px;"></textarea></div>
+    </div>
 
     <h3 style="margin-top:20px;">Convert a Single Row</h3>
     <label>Row (identified by its left-side label)</label>
     <select id="rowSelect"></select>
     <button onclick="makeRowBubble()">Make Row a Savant Bubble</button>
     <button class="secondary" onclick="makeRowBaseStat()">Convert Row to Base Stat</button>
-    <div class="hint" id="rowConvertStatus" style="margin-top:0;">Pick a row above, then choose one of the two buttons — no confirmation popup, it applies right away. Rows can be mixed: some as plain numbers, others as percentile bars, on the same card.</div>
+    <div class="hint" id="rowConvertStatus" style="margin-top:0;">Pick a row, then choose a button. Rows can be mixed on the same card.</div>
 
     <h3 style="margin-top:20px;">Save &amp; Load</h3>
-    <div class="hint" style="margin-top:0;" id="autosaveStatus">This card auto-saves in your browser as you work — reopening this page later picks up right where you left off.</div>
+    <div class="hint" style="margin-top:0;" id="autosaveStatus">Auto-saves in your browser.</div>
     <button onclick="exportProgress()">Export Progress (.json)</button>
     <button class="secondary" onclick="document.getElementById('importFileInput').click()">Load Progress</button>
     <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
-    <div class="hint">Export gives you a small file with the whole card — every row, column, color, team, and photo. Email it to yourself or save it anywhere, then use "Load Progress" on any device/browser to pick up exactly where you left off.</div>
+    <div class="hint">Export saves the whole card (rows, columns, colors, teams, photos) to a file. Load Progress restores it on any device.</div>
     <button class="secondary" onclick="clearAutosave()">Clear Autosave / Start Fresh</button>
 
     <h3 style="margin-top:20px;">Import CSV</h3>
     <button class="secondary" onclick="document.getElementById('csvFileInput').click()">Choose CSV File</button>
     <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;">
-    <div class="hint" style="margin-top:6px;">CSV should have players as rows and stats as columns (a typical spreadsheet export) — the first column in each row is used as that player's column name.</div>
+    <div class="hint" style="margin-top:6px;">Players as rows, stats as columns. The first column is used as each player's column name.</div>
     <div id="csvMapUI" style="display:none; margin-top:10px;">
-      <div class="hint" style="margin-top:0;">Check which rows become columns, in the order you want them (up to 8). Each CSV column (other than the first) becomes one new stat row, with every selected player's value placed in that same row.</div>
+      <div class="hint" style="margin-top:0;">Check the rows to use as columns, in order (up to 8). Each remaining CSV column becomes a stat row.</div>
       <div id="csvRowList" style="max-height:220px; overflow-y:auto; border:1px solid #ddd; border-radius:6px; padding:8px; margin-top:8px; background:#fafafa;"></div>
       <button onclick="importCsvSelection()" style="margin-top:10px;">Add Selected as Columns</button>
       <button class="secondary" onclick="cancelCsvImport()">Cancel</button>
@@ -364,13 +425,13 @@
       <input type="number" id="exportRatioH" value="2" min="1" step="any" style="width:70px;" aria-label="Ratio height">
     </div>
     <button class="export" onclick="exportPNG()" style="margin-top:12px;">Download PNG</button>
-    <div class="hint">Exports exactly what's shown on the card — controls, buttons, and swatches are excluded automatically.</div>
+    <div class="hint">Controls are excluded from the export.</div>
   </div>
 
   <div class="card-wrapper">
     <div id="card">
       <div class="header">
-        <h1 contenteditable="true">PLAYER NAME</h1>
+        <div class="hd-title"><h1 contenteditable="true">PLAYER NAME</h1><div id="draftSub" contenteditable="true">DRAFT PICKS BY ROUND</div></div>
         <div class="photo-frame empty" id="photoFrame" onclick="triggerPhotoUpload('main')">
           <span class="placeholder no-export">+ Add Photo</span>
         </div>
@@ -405,13 +466,15 @@
         <tbody id="statBody">
         </tbody>
       </table>
+      <div id="draftView"></div>
+      <div id="wm"></div>
     </div>
   </div>
 </div>
 
 <div class="crop-modal" id="cropModal" style="display:none;">
   <div class="crop-panel">
-    <h3>Drag to reposition, use the slider to zoom</h3>
+    <h3>Drag to reposition, slider to zoom</h3>
     <div class="crop-stage" id="cropStage">
       <img id="cropImg" src="">
     </div>
@@ -423,7 +486,7 @@
       <button class="apply" onclick="applyCrop()">Apply Crop</button>
       <button class="cancel" onclick="closeCropModal()">Cancel</button>
     </div>
-    <div class="crop-hint">The square shown here is exactly what will appear in the photo frame.</div>
+    <div class="crop-hint">The square is what appears in the photo frame.</div>
   </div>
 </div>
 
@@ -695,14 +758,13 @@ const LEAGUE_TEAMS = {
   }
 };
 
-// Flat lookup used everywhere else in the app
 const TEAMS = Object.assign({}, ...Object.values(LEAGUE_TEAMS));
 
 const DEFAULT_ROWS = [
   ["Stat","0","0"]
 ];
 
-let colCount = 2; // number of data columns currently active
+let colCount = 2;
 const colorPalette = ["#111111","#A71930","#5A5A5A","#1A5FB4","#2E7D32","#6A1B9A","#B26A00","#00796B"];
 
 function populateTeamSelect(){
@@ -779,6 +841,7 @@ function addRow(){
   populateRowSelect();
 }
 
+// column team themes
 function colTeamColor(name){
   const t = TEAMS[name]; if(!t) return null;
   const lum = c => { const v = parseInt(c.slice(1),16); return (0.299*(v>>16) + 0.587*((v>>8)&255) + 0.114*(v&255))/255; };
@@ -788,7 +851,6 @@ function colTeamColor(name){
   return c;
 }
 
-// Full per-column team theme: header band in the team's primary color, accent underline, and matching value text.
 function setColTheme(n, teamName){
   const root = document.documentElement.style, t = TEAMS[teamName];
   ['bg','fg','accent'].forEach(k=> root.removeProperty('--col'+n+'-'+k));
@@ -808,12 +870,11 @@ function setColColor(n, value){
 }
 
 function addColumn(){
-  if(colCount >= 8){ alert('Maximum of 8 columns supported.'); return; }
+  if(colCount >= 8){ alert('Maximum of 8 columns.'); return; }
   colCount += 1;
   const n = colCount;
   const color = colorPalette[n-1] || '#333333';
 
-  // header cell
   const headerRow = document.getElementById('headerRow');
   const ctrlCell = headerRow.querySelector('.row-ctrl-col');
   const th = document.createElement('td');
@@ -865,7 +926,6 @@ function addColumn(){
   setColColor(n, color);
   setColTheme(n, '');
 
-  // body cells
   const body = document.getElementById('statBody');
   Array.from(body.children).forEach(tr=>{
     const ctrl = tr.querySelector('.row-ctrl-col');
@@ -900,7 +960,6 @@ function removeColumn(n){
   });
 }
 
-// ---- Stat Templates ----
 const TEMPLATES = {
   blank: [ ['Stat'] ],
   slash: [ ['AVG'], ['OBP'], ['SLG'], ['OPS'] ],
@@ -923,7 +982,6 @@ function loadTemplate(){
   body.innerHTML = '';
   rows.forEach(r => body.appendChild(buildRow(r)));
 
-  // Auto-switch card presentation to match the template
   if(PERCENTILE_TEMPLATES.has(key)){
     document.getElementById('cardStyleSelect').value = 'percentile';
     setCardStyle('percentile');
@@ -934,7 +992,6 @@ function loadTemplate(){
   populateRowSelect();
 }
 
-// ---- Percentile Bars card style ----
 function pctlColor(val){
   val = Math.max(0, Math.min(100, val));
   const blue = [36, 94, 176];
@@ -949,9 +1006,7 @@ function pctlColor(val){
   return `rgb(${r},${g},${b})`;
 }
 
-// Builds/rebuilds the bar+badge structure for a cell from scratch (real DOM nodes,
-// inline styles only -- no CSS custom properties or pseudo-elements, so this exports
-// correctly via html2canvas regardless of its feature support level).
+// Inline styles only, so html2canvas exports it correctly
 function updatePercentileCell(td){
   const existingBadge = td.querySelector('.pctl-badge');
   const raw = existingBadge ? existingBadge.textContent.trim() : td.textContent.trim();
@@ -1003,8 +1058,7 @@ function updatePercentileCell(td){
   td.appendChild(wrap);
 }
 
-// Live-updates fill width/color and badge position as the user types, without
-// rebuilding the badge's own text (so the cursor / in-progress typing isn't disturbed).
+// Updates fill/badge without rebuilding badge text, so typing isn't disturbed
 function livePercentileUpdate(badge){
   const td = badge.closest('td[class^="col-c"]');
   if(!td) return;
@@ -1033,8 +1087,6 @@ function refreshAllPercentileCells(){
   });
 }
 
-// Reverts percentile-styled cells back to plain editable text (for switching back to Table mode).
-// The raw-stat value is stashed on the cell itself so it survives the round trip.
 function restoreTableCells(){
   document.querySelectorAll('#statBody tr').forEach(tr=>{
     tr.classList.remove('pctl-row');
@@ -1050,7 +1102,6 @@ function restoreTableCells(){
   });
 }
 
-// ---- Per-row conversion: turn ONE row into a Savant bubble row, or back to a plain stat row ----
 function populateRowSelect(){
   const sel = document.getElementById('rowSelect');
   if(!sel) return;
@@ -1064,7 +1115,6 @@ function populateRowSelect(){
     opt.textContent = label || '(blank row '+(i+1)+')';
     sel.appendChild(opt);
   });
-  // keep the same row selected across a refresh when possible
   if(prevValue !== '' && sel.querySelector('option[value="'+prevValue+'"]')){
     sel.value = prevValue;
   }
@@ -1084,7 +1134,7 @@ function showRowConvertStatus(msg){
 
 function makeRowBubble(){
   const tr = getSelectedRow();
-  if(!tr){ showRowConvertStatus('No row selected -- pick one from the dropdown above.'); return; }
+  if(!tr){ showRowConvertStatus('No row selected.'); return; }
   const label = tr.querySelector('.label-cell').textContent.trim() || '(blank row)';
   tr.classList.add('pctl-row');
   tr.querySelectorAll('td[class^="col-c"]').forEach(updatePercentileCell);
@@ -1095,7 +1145,7 @@ function makeRowBubble(){
 
 function makeRowBaseStat(){
   const tr = getSelectedRow();
-  if(!tr){ showRowConvertStatus('No row selected -- pick one from the dropdown above.'); return; }
+  if(!tr){ showRowConvertStatus('No row selected.'); return; }
   const label = tr.querySelector('.label-cell').textContent.trim() || '(blank row)';
   tr.classList.remove('pctl-row');
   tr.querySelectorAll('td[class^="col-c"]').forEach(td=>{
@@ -1112,8 +1162,139 @@ function makeRowBaseStat(){
   showRowConvertStatus('"'+label+'" is back to a plain base stat.');
 }
 
+const DRAFT_TIERS = ['bust','depth','role','legit','goat'];
+const DRAFT_ARROW = { bust:'#ff3b3b', depth:'#ff8c00', role:'#ffe600', legit:'#2ecc40', goat:'#2f7df6' };
+const DRAFT_LABELS = { bust:'Certified bust', depth:'OK depth', role:'Good role players', legit:'Legit picks', goat:'Goat', inj:'Injury concerns', star:'* Traded for a second-round pick', rl:'ROUND',
+  'up:role':'Could become a good role player', 'down:depth':'Could fall to OK depth' };
+let draft = { picks:[], order:'asc', sub:'DRAFT PICKS BY ROUND', labels:Object.assign({}, DRAFT_LABELS) };
+let draftCols = 0;
+const dEsc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dLab = k => (draft.labels[k] !== undefined ? draft.labels[k] : (DRAFT_LABELS[k] !== undefined ? DRAFT_LABELS[k] : (k.indexOf('up:')===0 ? 'Could rise to ' : 'Could fall to ') + (draft.labels[k.split(':')[1]] || k.split(':')[1])));
+const dDir = p => !p.ar || !p.tag ? '' : (DRAFT_TIERS.indexOf(p.ar) > DRAFT_TIERS.indexOf(p.tag) ? 'up' : 'down');
+const dArrow = (dir, to) => '<b class="ar" style="color:'+DRAFT_ARROW[to]+'">'+(dir==='up'?'&#9650;':'&#9660;')+'</b>';
+
+let draftAdv = {};
+function draftAddPicks(text){
+  const have = new Set(draft.picks.map(p=>p.y+'|'+p.n));
+  text.split(/\r?\n/).forEach(line=>{
+    const m = /^\s*(\d{4})\s+(\d{1,2})\s+(.+?)\s+(\d{1,3})\s+([A-Za-z]{1,4})(?:\s|$)/.exec(line.replace(/\t/g,' '));
+    if(!m || have.has(m[1]+'|'+m[3])) return;
+    draft.picks.push({ y:+m[1], r:+m[2], n:m[3], k:+m[4], pos:m[5].toUpperCase(), tag:'', inj:false, ar:'', star:false });
+  });
+  const h1 = document.querySelector('.header h1');
+  if(h1 && h1.textContent.trim() === 'PLAYER NAME') h1.textContent = document.getElementById('teamSelect').value || 'Draft Picks';
+  renderDraft();
+}
+let draftPasteT = null;
+document.getElementById('draftInput').addEventListener('input', e=>{
+  clearTimeout(draftPasteT);
+  draftPasteT = setTimeout(()=>{ const t = e.target.value; if(t.trim()){ draftAddPicks(t); e.target.value = ''; } }, 500);
+});
+function draftYears(){ return [...new Set([...(draft.ys||[]), ...draft.picks.map(p=>p.y)])].sort((a,b)=>draft.order==='desc'?b-a:a-b); }
+function draftAddYear(){ const ys = draftYears(); const all = ys.length ? ys : [new Date().getFullYear()-1]; const y = Math.max(...all)+1; draft.ys = [...ys, y]; renderDraft(); }
+
+// draft picks view
+function renderDraft(skipForm){
+  const el = document.getElementById('draftView');
+  const ys = draftYears();
+  const maxR = Math.max(0, ...draft.picks.map(p=>p.r));
+  draftCols = ys.length;
+  document.getElementById('draftSub').textContent = draft.sub;
+  const dn = Math.max(1,ys.length);
+  let h = '<div class="dv-row dv-hd" style="--dn:'+dn+'"><div class="dv-rl" contenteditable="true" data-lab="rl">'+dEsc(dLab('rl'))+'</div>' + ys.map(y=>'<div>'+y+'</div>').join('') + '</div>';
+  for(let r=1; r<=maxR; r++){
+    h += '<div class="dv-row dv-body" style="--dn:'+dn+'"><div class="dv-rn">'+r+'</div>';
+    ys.forEach(y=>{
+      const cell = draft.picks.filter(p=>p.y===y && p.r===r).sort((a,b)=>(a.k==null?1e9:a.k)-(b.k==null?1e9:b.k));
+      h += '<div>' + (cell.map(p=>'<div class="dp'+(p.tag?' t-'+p.tag:'')+(p.inj?' inj':'')+'"><span class="dn">'+dEsc(p.n)+(p.star?'*':'')+(dDir(p)?dArrow(dDir(p), p.ar):'')+'</span><span class="dm">'+(p.k!=null?'#'+p.k:'')+(p.k!=null&&p.pos?' · ':'')+dEsc(p.pos||'')+'</span></div>').join('') || '<div class="dv-empty">—</div>') + '</div>';
+    });
+    h += '</div>';
+  }
+  let lg = '';
+  if(draft.picks.some(p=>p.inj)) lg += '<span class="sw inj"></span><span contenteditable="true" data-lab="inj">'+dEsc(dLab('inj'))+'</span>';
+  DRAFT_TIERS.forEach(k=>{ if(draft.picks.some(p=>p.tag===k)) lg += '<span class="sw dp t-'+k+'" style="padding:0;border:0"></span><span contenteditable="true" data-lab="'+k+'">'+dEsc(dLab(k))+'</span>'; });
+  const seen = {};
+  draft.picks.forEach(p=>{ const d = dDir(p); if(d && !seen[d+':'+p.ar]){ seen[d+':'+p.ar] = 1; lg += dArrow(d, p.ar) + '<span contenteditable="true" data-lab="'+d+':'+p.ar+'">'+dEsc(dLab(d+':'+p.ar))+'</span>'; } });
+  if(draft.picks.some(p=>p.star)) lg += '<span class="fn" contenteditable="true" data-lab="star">'+dEsc(dLab('star'))+'</span>';
+  el.innerHTML = h + (lg ? '<div class="dv-legend">'+lg+'</div>' : '');
+  if(skipForm !== true) renderDraftForm();
+  scheduleScaleUpdate();
+  scheduleAutosave();
+}
+
+function renderDraftForm(){
+  const el = document.getElementById('draftBlocks'); if(!el) return;
+  const HL = { bust:'Red', depth:'Orange', role:'Yellow', legit:'Green', goat:'Blue' };
+  el.innerHTML = draftYears().map(y=>{
+    const rows = draft.picks.map((p,i)=>[p,i]).filter(([p])=>p.y===y).sort((a,b)=>a[0].r-b[0].r || (a[0].k==null?1e9:a[0].k)-(b[0].k==null?1e9:b[0].k));
+    const inp = (f,i,v,w,t)=>'<input type="'+(t||'text')+'" data-f="'+f+'" data-i="'+i+'" value="'+dEsc(v==null?'':v)+'">';
+    return '<div class="yb" data-y="'+y+'"><div class="yh"><span>YEAR</span><input type="number" data-f="year" value="'+y+'"><button class="rm" data-f="ydel" title="Remove year">✕</button></div>'
+      + '<table><colgroup><col style="width:38px"><col><col style="width:50px"><col style="width:50px"><col style="width:82px"><col style="width:22px"></colgroup>'
+      + '<thead><tr><th>Rd</th><th>Name</th><th>Pick</th><th>Pos</th><th>Highlight</th><th></th></tr></thead><tbody>'
+      + rows.map(([p,i])=>'<tr><td>'+inp('r',i,p.r,0,'number')+'</td><td>'+inp('n',i,p.n)+'</td><td>'+inp('k',i,p.k,0,'number')+'</td><td>'+inp('pos',i,p.pos)+'</td>'
+        + '<td><select data-f="tag" data-i="'+i+'"><option value="">None</option>'+DRAFT_TIERS.map(t=>'<option value="'+t+'"'+(p.tag===t?' selected':'')+'>'+HL[t]+'</option>').join('')+'</select></td>'
+        + '<td><button class="rm" data-f="del" data-i="'+i+'" title="Remove">✕</button></td></tr>').join('')
+      + '</tbody></table>'
+      + '<button class="lnk" data-f="add">+ Add Pick</button><button class="lnk" data-f="adv">'+(draftAdv[y]?'▾':'▸')+' Advanced: Arrow / Outline / Asterisk</button>'
+      + '<div class="adv'+(draftAdv[y]?' open':'')+'"><table><colgroup><col><col style="width:110px"><col style="width:52px"><col style="width:30px"></colgroup><thead><tr><th>Pick</th><th>Arrow</th><th>Outline</th><th>*</th></tr></thead><tbody>'
+      + rows.map(([p,i])=>{
+          const arr = p.tag ? '<option value="">None</option>' + DRAFT_TIERS.filter(t=>t!==p.tag).map(t=>'<option value="'+t+'"'+(p.ar===t?' selected':'')+'>'+(DRAFT_TIERS.indexOf(t)>DRAFT_TIERS.indexOf(p.tag)?'▲':'▼')+' '+HL[t]+'</option>').join('') : '<option value="">—</option>';
+          return '<tr><td>'+dEsc(p.n||'—')+'</td><td><select data-f="ar" data-i="'+i+'"'+(p.tag?'':' disabled')+'>'+arr+'</select></td>'
+            + '<td><input type="checkbox" data-f="inj" data-i="'+i+'"'+(p.inj?' checked':'')+'></td><td><input type="checkbox" data-f="star" data-i="'+i+'"'+(p.star?' checked':'')+'></td></tr>';
+        }).join('')
+      + '</tbody></table></div></div>';
+  }).join('');
+}
+const dBlocks = document.getElementById('draftBlocks');
+dBlocks.addEventListener('input', e=>{
+  const f = e.target.dataset.f, i = e.target.dataset.i; if(i === undefined) return;
+  const p = draft.picks[+i], v = e.target.value;
+  if(f==='n') p.n = v;
+  else if(f==='pos') p.pos = v.toUpperCase();
+  else if(f==='r' || f==='k'){ const n = parseInt(v,10); p[f] = isNaN(n) ? (f==='k' ? null : p[f]) : n; }
+  else return;
+  renderDraft(true);
+});
+dBlocks.addEventListener('change', e=>{
+  const f = e.target.dataset.f, i = e.target.dataset.i;
+  if(f==='year'){
+    const old = +e.target.closest('.yb').dataset.y, v = parseInt(e.target.value,10);
+    if(v && v !== old){ draft.picks.forEach(p=>{ if(p.y===old) p.y = v; }); draft.ys = (draft.ys||[]).map(q=>q===old?v:q); if(draftAdv[old]){ draftAdv[v] = 1; delete draftAdv[old]; } }
+    renderDraft(); return;
+  }
+  if(i === undefined) return;
+  const p = draft.picks[+i];
+  if(f==='tag'){ p.tag = e.target.value; if(!p.tag || p.ar===p.tag) p.ar = ''; }
+  else if(f==='ar') p.ar = e.target.value;
+  else if(f==='inj') p.inj = e.target.checked;
+  else if(f==='star') p.star = e.target.checked;
+  else return;
+  renderDraft();
+});
+dBlocks.addEventListener('click', e=>{
+  const f = e.target.dataset.f; if(!f) return;
+  const blk = e.target.closest('.yb'), y = blk ? +blk.dataset.y : 0;
+  if(f==='del'){ draft.picks.splice(+e.target.dataset.i, 1); renderDraft(); }
+  else if(f==='ydel'){ draft.picks = draft.picks.filter(p=>p.y!==y); draft.ys = (draft.ys||[]).filter(q=>q!==y); renderDraft(); }
+  else if(f==='adv'){ draftAdv[y] = !draftAdv[y]; renderDraftForm(); }
+  else if(f==='add'){
+    const mine = draft.picks.filter(p=>p.y===y), l = mine[mine.length-1];
+    draft.picks.push({ y, r:l ? l.r : 1, n:'', k:null, pos:'', tag:'', inj:false, ar:'', star:false });
+    renderDraft();
+    const nf = [...document.querySelectorAll('.yb[data-y="'+y+'"] input[data-f="n"]')].find(x=>!x.value); if(nf) nf.focus();
+  }
+});
+document.getElementById('draftView').addEventListener('input', e=>{
+  const k = e.target.dataset && e.target.dataset.lab; if(k){ draft.labels[k] = e.target.textContent; scheduleAutosave(); }
+});
+document.getElementById('draftSub').addEventListener('input', e=>{ draft.sub = e.target.textContent; scheduleAutosave(); });
+
 function setCardStyle(mode){
   const card = document.getElementById('card');
+  card.classList.toggle('draft-view', mode === 'draft');
+  document.querySelector('.controls').classList.toggle('wide', mode === 'draft');
+  document.getElementById('draftControls').style.display = mode === 'draft' ? 'block' : 'none';
+  if(mode === 'draft'){ card.classList.remove('percentile-view'); renderDraft(); return; }
   if(mode === 'percentile'){
     card.classList.add('percentile-view');
     refreshAllPercentileCells();
@@ -1126,7 +1307,6 @@ function setCardStyle(mode){
   scheduleScaleUpdate();
 }
 
-// Typing directly into a badge: live-updates the bar/position as you type, finalizes on blur
 document.getElementById('statBody').addEventListener('input', (e)=>{
   if(e.target.classList && e.target.classList.contains('pctl-badge')){
     livePercentileUpdate(e.target);
@@ -1145,10 +1325,6 @@ document.getElementById('statBody').addEventListener('blur', (e)=>{
   }
 }, true);
 
-// ---- Drag-to-set slider behavior on the percentile bar itself ----
-// Click straight on the track: jumps immediately and starts dragging.
-// Press-and-drag the badge: slides it (a plain click on the badge still just places a
-// text cursor, so typing a number directly still works exactly as before).
 let pctlPointer = { down:false, dragging:false, startX:0, track:null, badge:null };
 
 function pctlValueFromClientX(track, clientX){
@@ -1169,15 +1345,12 @@ function pctlPointerDown(e){
 
   const onBadge = e.target.closest('.pctl-badge');
   if(!onBadge){
-    // Clicked the track background directly -- jump the value there and start dragging right away
     e.preventDefault();
     pctlPointer.dragging = true;
     const val = pctlValueFromClientX(track, clientX);
     pctlPointer.badge.textContent = val;
     livePercentileUpdate(pctlPointer.badge);
   }
-  // If the click landed on the badge itself, wait for real movement (see pctlPointerMove)
-  // before treating it as a drag, so a plain click can still place a text cursor for typing.
 }
 
 function pctlPointerMove(e){
@@ -1214,7 +1387,6 @@ document.getElementById('statBody').addEventListener('touchstart', pctlPointerDo
 window.addEventListener('touchmove', pctlPointerMove, {passive:false});
 window.addEventListener('touchend', pctlPointerUp);
 
-// ---- Photo upload target tracking (main header photo, or a specific column headshot) ----
 let pendingUploadTarget = 'main';
 
 function triggerPhotoUpload(target){
@@ -1233,11 +1405,10 @@ function handlePhotoUpload(file){
 document.getElementById('photoInput').addEventListener('change', (e)=>{
   if(e.target.files && e.target.files[0]){
     handlePhotoUpload(e.target.files[0]);
-    e.target.value = ''; // allow re-selecting the same file later
+    e.target.value = '';
   }
 });
 
-// ---- Manual crop tool ----
 let STAGE_SIZE = 320;
 const OUTPUT_SIZE = 400;
 let cropState = { naturalW:0, naturalH:0, baseScale:1, zoom:1, offX:0, offY:0 };
@@ -1335,6 +1506,7 @@ window.addEventListener('touchmove', (e)=>{
 }, {passive:true});
 window.addEventListener('touchend', dragEnd);
 
+// photo crop
 function applyCrop(){
   const img = document.getElementById('cropImg');
   const scale = cropState.baseScale * cropState.zoom;
@@ -1374,7 +1546,6 @@ function applyCrop(){
   closeCropModal();
 }
 
-// Reshape the card itself to the chosen aspect ratio: columns get wider (or rows taller) evenly, nothing is padded or cropped.
 function selectedRatio(){
   const v = document.getElementById('exportRatio').value;
   if(v === 'auto') return null;
@@ -1390,12 +1561,9 @@ function applyRatioLayout(card){
   if(!r) return ()=>{};
   const prevW = card.style.width;
   const rows = Array.from(card.querySelectorAll('#statBody tr'));
-  // 1) Wider than the card is now: widen it (table-layout:fixed spreads the width evenly over the columns).
-  //    Wider columns can shorten wrapped names, so re-measure a few times.
   for(let k = 0; k < 5 && r > card.offsetWidth / card.offsetHeight + 0.002; k++){
     card.style.width = Math.round(card.offsetHeight * r) + 'px';
   }
-  // 2) Whatever height is still missing is spread evenly over every stat row.
   const extra = Math.round(card.offsetWidth / r) - card.offsetHeight;
   if(extra > 0){
     const heights = rows.map(tr => tr.offsetHeight);
@@ -1404,19 +1572,18 @@ function applyRatioLayout(card){
   return ()=>{ card.style.width = prevW; rows.forEach(tr=>{ tr.style.height = ''; }); };
 }
 
+// export graphic
 function exportPNG(){
   const noExportEls = document.querySelectorAll('.no-export');
   noExportEls.forEach(el=> el.style.visibility = 'hidden');
   const ctrlCols = document.querySelectorAll('.row-ctrl-col');
-  ctrlCols.forEach(el=> el.style.display = 'none');   // remove the blank controls column so the table fills the card
+  ctrlCols.forEach(el=> el.style.display = 'none');
 
   const card = document.getElementById('card');
   const prevTransform = card.style.transform;
-  card.style.transform = 'none'; // always export at full native resolution
-  // If the content is wider than the card (many columns / long names), export the whole thing, not just the visible window.
+  card.style.transform = 'none';
   const prevWidth = card.style.width;
   if(card.scrollWidth > card.clientWidth) card.style.width = (card.scrollWidth + 8) + 'px';
-  // Keep the rounded corners; the area outside them stays transparent (no white background, no shadow).
   const prevShadow = card.style.boxShadow;
   card.style.boxShadow = 'none';
   const undoRatio = applyRatioLayout(card);
@@ -1440,37 +1607,34 @@ function exportPNG(){
   });
 }
 
-// ---- Responsive scaling for mobile/web ----
 const cardEl = document.getElementById('card');
 const cardWrapperEl = document.querySelector('.card-wrapper');
 const controlsEl = document.querySelector('.controls');
 const CARD_NATIVE_WIDTH = 920;
 
+// scale card to fit screen
 function updateCardScale(){
-  // Natural width: 920px, or wider if the content (many columns / long names) needs it.
   cardEl.style.width = CARD_NATIVE_WIDTH + 'px';
-  // Equal-width columns: grow the card so each stat column keeps at least MIN_COL px (label col 128 + controls col 34 + border 8).
   const MIN_COL = 150, nCols = Math.max(1, getActiveColumnCount());
-  const nativeW = Math.max(CARD_NATIVE_WIDTH, 128 + nCols * MIN_COL + 34 + 8, cardEl.scrollWidth + 8);
+  let nativeW = Math.max(CARD_NATIVE_WIDTH, 128 + nCols * MIN_COL + 34 + 8, cardEl.scrollWidth + 8);
+  if(cardEl.classList.contains('draft-view')) nativeW = Math.max(CARD_NATIVE_WIDTH, 94 + Math.max(1, draftCols) * 340);
   cardEl.style.width = nativeW + 'px';
 
   const isStacked = window.innerWidth < (CARD_NATIVE_WIDTH + 340 + 28 + 48);
   const bodyPad = window.innerWidth < 600 ? 24 : 48;
   let available;
   if(isStacked){
-    available = window.innerWidth - bodyPad - 20; // minus card-wrapper padding
+    available = window.innerWidth - bodyPad - 20;
   } else {
     available = window.innerWidth - bodyPad - 20 - controlsEl.offsetWidth - 28;
   }
   available = Math.max(available, 240);
-  // Shrink to fit, but never below a readable/clickable size -- past that, the card scrolls sideways.
   const MIN_SCALE = 0.62;
   const scale = Math.min(1, Math.max(available / nativeW, MIN_SCALE));
 
   cardEl.style.transform = 'scale(' + scale + ')';
 
-  const naturalHeight = cardEl.offsetHeight; // offsetHeight ignores CSS transform
-  // Shrink the card's layout footprint to its scaled size so the scroll range matches what is visible.
+  const naturalHeight = cardEl.offsetHeight;
   cardEl.style.marginRight = (-(nativeW * (1 - scale))) + 'px';
   cardEl.style.marginBottom = (-(naturalHeight * (1 - scale))) + 'px';
   cardWrapperEl.style.width = Math.min(nativeW * scale, available) + 20 + 'px';
@@ -1490,9 +1654,17 @@ window.addEventListener('resize', scheduleScaleUpdate);
 const cardObserver = new MutationObserver(()=>{ scheduleScaleUpdate(); scheduleAutosave(); });
 cardObserver.observe(cardEl, { childList:true, subtree:true, characterData:true });
 
-// ---- Save & Load (autosave to localStorage + export/import as a .json file) ----
 const AUTOSAVE_KEY = 'statCardBuilder_autosave_v1';
 
+const X_LOGO='<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+function updateWM(){
+  const t=document.getElementById('wmText').value.trim(), x=document.getElementById('wmX').checked, w=document.getElementById('wm');
+  w.innerHTML=(x?X_LOGO:'')+(t?'<span></span>':'');
+  if(t) w.querySelector('span').textContent=t;
+  w.style.display=(t||x)?'flex':'none';
+  if(typeof scheduleAutosave==='function') scheduleAutosave();
+}
+// save and load
 function serializeCard(){
   const state = { version: 1, title: '', subtitle: '', team: '', cardStyle: 'table', mainPhoto: null, columns: [], rows: [] };
 
@@ -1501,6 +1673,8 @@ function serializeCard(){
   const subEl = document.getElementById('statColSubtitle'); state.subtitle = subEl ? subEl.textContent : '';
   state.team = document.getElementById('teamSelect').value;
   state.cardStyle = document.getElementById('cardStyleSelect').value;
+  if(state.cardStyle === 'draft') state.draft = draft;
+  state.wm = { t: document.getElementById('wmText').value, x: document.getElementById('wmX').checked };
 
   const mainImg = document.getElementById('photoFrame').querySelector('img');
   state.mainPhoto = mainImg ? mainImg.src : null;
@@ -1541,6 +1715,8 @@ function serializeCard(){
 
 function restoreCard(state){
   if(!state || !state.columns || !state.rows) return;
+  const wm = state.wm || {t:'', x:false};
+  document.getElementById('wmText').value = wm.t; document.getElementById('wmX').checked = wm.x; updateWM();
 
   const h1 = document.querySelector('.header h1');
   if(h1 && state.title !== undefined) h1.textContent = state.title;
@@ -1571,7 +1747,6 @@ function restoreCard(state){
     mainFrame.innerHTML = '<span class="placeholder no-export">+ Add Photo</span>';
   }
 
-  // Rebuild columns from scratch to match the saved count
   const headerRow = document.getElementById('headerRow');
   headerRow.querySelectorAll('td[class^="col-c"]').forEach(td=>td.remove());
   document.querySelectorAll('#statBody tr').forEach(tr=>{
@@ -1581,7 +1756,6 @@ function restoreCard(state){
   const numCols = Math.max(1, state.columns.length);
   for(let i=0;i<numCols;i++){ addColumn(); }
 
-  // Rebuild rows
   const body = document.getElementById('statBody');
   body.innerHTML = '';
   state.rows.forEach(rowData=>{
@@ -1595,7 +1769,6 @@ function restoreCard(state){
     });
   });
 
-  // Column labels, colors, photos
   const headerCells = Array.from(headerRow.querySelectorAll('td[class^="col-c"]'));
   headerCells.forEach((td, idx)=>{
     const colData = state.columns[idx];
@@ -1622,10 +1795,16 @@ function restoreCard(state){
     }
   });
 
-  if(state.cardStyle){
+  if(state.cardStyle === 'draft' && state.draft){
+    draft = state.draft; draft.labels = Object.assign({}, DRAFT_LABELS, draft.labels || {});
+    document.getElementById('draftSub').textContent = draft.sub || '';
+    document.getElementById('draftOrder').value = draft.order || 'asc';
+    document.getElementById('cardStyleSelect').value = 'draft';
+    cardEl.classList.remove('percentile-view');
+    setCardStyle('draft');
+  } else if(state.cardStyle){
+    if(cardEl.classList.contains('draft-view')) setCardStyle('table');
     document.getElementById('cardStyleSelect').value = state.cardStyle;
-    // Only the header/photo cosmetic shape follows the saved overall style now --
-    // each row's own bar-vs-text state (isPctl) is what actually controls its content.
     if(state.cardStyle === 'percentile'){
       cardEl.classList.add('percentile-view');
     } else {
@@ -1661,7 +1840,6 @@ function doAutosave(){
     const state = serializeCard();
     localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
   } catch(err){
-    // Likely a localStorage quota issue (large embedded photos) -- non-fatal, Export still works.
     console.warn('Autosave failed (browser storage may be full). Use Export Progress to save a file instead.', err);
   }
 }
@@ -1706,17 +1884,17 @@ document.getElementById('importFileInput').addEventListener('change', (e)=>{
       restoreCard(state);
       doAutosave();
     } catch(err){
-      alert('Could not read that file -- make sure it\'s a .json file exported from this tool.');
+      alert('Could not read that file. Use a .json exported from this tool.');
     }
   };
   reader.readAsText(file);
   e.target.value = '';
 });
 
-// ---- CSV Import: players-as-rows CSV -> stats-as-rows statcard, user picks which CSV rows become which columns ----
 let csvParsedData = null;
 let csvSelectedOrder = [];
 
+// csv import
 function parseCSV(text){
   const lines = text.split(/\r\n|\n|\r/).filter(l => l.trim().length > 0);
   const parseLine = (line) => {
@@ -1788,7 +1966,7 @@ function toggleCsvRowSelection(idx){
   const checkbox = document.getElementById('csvRow_'+idx);
   if(checkbox.checked){
     if(csvSelectedOrder.length >= 8){
-      alert('Maximum 8 columns supported. Uncheck a row before adding another.');
+      alert('Maximum 8 columns. Uncheck a row first.');
       checkbox.checked = false;
       return;
     }
@@ -1814,14 +1992,14 @@ function formatCsvValue(header, rawValue){
   const trimmed = String(rawValue).trim();
   if(trimmed === '') return trimmed;
   const isPureNumber = /^-?(\d+\.?\d*|\.\d+)$/.test(trimmed);
-  if(!isPureNumber) return trimmed; // non-numeric text (team codes, split names, etc.) -- leave as-is
+  if(!isPureNumber) return trimmed;
 
   const num = parseFloat(trimmed);
   const isPercent = /%/.test(header);
   const isNormalized = /[+-]\s*$/.test(header.trim()); // wRC+, OPS+, ERA-, FIP-, xFIP-, etc.
   const looksInteger = !trimmed.includes('.');
 
-  if(looksInteger && !isPercent) return trimmed; // whole-number counting stats (PA, HR, G...) stay exact
+  if(looksInteger && !isPercent) return trimmed;
 
   if(isPercent) return (num*100).toFixed(1) + '%';
   if(isNormalized) return String(Math.round(num));
@@ -1837,8 +2015,6 @@ function importCsvSelection(){
   const selectedRows = csvSelectedOrder.map(idx => csvParsedData.dataRows[idx]);
   const numNeeded = selectedRows.length;
 
-  // If the only row present is still the untouched default ("Stat" / all zeros), clear it first
-  // rather than leaving it sitting there alongside the real imported data.
   const existingRows = document.querySelectorAll('#statBody tr');
   if(existingRows.length === 1){
     const tr = existingRows[0];
@@ -1861,8 +2037,6 @@ function importCsvSelection(){
     }
   });
 
-  // The CSV's first column header (e.g. "Season") describes what distinguishes the columns --
-  // show it as a small subtitle under "STAT" instead of wasting a row on it.
   const subtitleEl = document.getElementById('statColSubtitle');
   if(subtitleEl) subtitleEl.textContent = headers[0] || '';
 
@@ -1878,13 +2052,10 @@ function importCsvSelection(){
   scheduleAutosave();
 }
 
-// Catch typing (titles, labels, values, badges, raw stats) that MutationObserver's
-// characterData watch might otherwise miss timing-wise, and non-DOM state changes.
 document.getElementById('card').addEventListener('input', scheduleAutosave);
 document.getElementById('teamSelect').addEventListener('change', scheduleAutosave);
 
 populateTeamSelect();
-// The two starter columns are static HTML; give them the same per-column team picker.
 document.querySelectorAll('#headerRow td[class^="col-c"]').forEach(td=>{
   if(td.querySelector('select.col-team')) return;
   const n = td.className.replace('col-c','');
