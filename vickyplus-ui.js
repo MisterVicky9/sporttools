@@ -10,7 +10,7 @@ var VPUI = (function(){
     var m=ctx.meta[name], i=ctx.idx[name];
     var col={k:'c:'+name, label:name, txt:m.type==='text', get:function(r){ return r.raw[i]; }, fmt:VP.fmtFor(m)};
     // WAR links to the WAR editor when the page provides VPUI.warHref(row) (single-season position player rows only)
-    if((name==='Vicky H+'||name==='V wOBA') && '_vhEst' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhEst]>0; };
+    if((name==='Vicky H+'||name==='V wOBA'||name==='V wOBA Gap') && '_vhEst' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhEst]>0; };
     if(name==='WAR') col.html=function(r,s){ var h=VPUI.warHref&&VPUI.warHref(r); return h? '<a class="warlink" href="'+esc(h)+'" title="Open in WAR editor">'+esc(s)+'</a>' : esc(s); };
     return col;
   }
@@ -52,7 +52,7 @@ var VPUI = (function(){
   }
 
   // Column picker: shared selection (saved in localStorage) across pages.
-  var SUBS={'Vicky P+':'Vicky<sub>P</sub>+','V ERA':'<sub>V</sub>ERA','Vicky H+':'Vicky<sub>H</sub>+','V wOBA':'<sub>V</sub>wOBA'};
+  var SUBS={'Vicky P+':'Vicky<sub>P</sub>+','V ERA':'<sub>V</sub>ERA','Vicky H+':'Vicky<sub>H</sub>+','V wOBA':'<sub>V</sub>wOBA','V wOBA Gap':'<sub>V</sub>wOBA Gap'};
   function lab(n){ return SUBS[n]||esc(n); }
   function Picker(ctx,onChange,opts){
     var self=this; this.ctx=ctx; this.onChange=onChange; this.key=(opts&&opts.key)||LS_KEY; this.only=opts&&opts.only; this.defaults=(opts&&opts.defaults)||function(c){ return VP.defaultCols(c); };

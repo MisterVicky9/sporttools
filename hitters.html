@@ -31,6 +31,8 @@
       <label class="chk" id="splitSeasonsBox"><input type="checkbox" id="splitSeasons" checked> Split Seasons</label>
     </div>
     <div class="row">
+      <label class="l" for="cand">Candidates:</label><select id="cand"><option value="all">All</option><option value="up">Breakout (Vicky+ above actual)</option><option value="down">Regression (actual above Vicky+)</option></select>
+      <label class="l" for="gap">Gap of at least:</label><input type="number" id="gap" value="0.020" min="0" step="0.005" aria-label="Minimum gap">
       <label class="l" for="minPA" id="paLabel">PA (min to max):</label><input type="number" id="minPA" value="100" min="0" step="25" aria-label="Minimum PA"> to <input type="number" id="maxPA" min="0" step="25" placeholder="no max" aria-label="Maximum PA">
       <input type="search" id="q" placeholder="Search name or team">
       <div class="viewing" id="viewing"></div>
@@ -106,9 +108,12 @@
     var single=$('single').value, from=parseInt($('from').value), to=parseInt($('to').value);
     if(single){ from=to=parseInt(single); } else if(from>to){ var t=from; from=to; to=t; }
     return {from:from,to:to,team:$('team').value,pos:$('pos').value,splitSeasons:$('splitSeasons').checked, splitTeams:$('splitTeams').checked,
-            minPA:parseFloat($('minPA').value)||0, maxPA:($('maxPA').value===''?null:parseFloat($('maxPA').value)), q:$('q').value.trim().toLowerCase()};
+            minPA:parseFloat($('minPA').value)||0, maxPA:($('maxPA').value===''?null:parseFloat($('maxPA').value)), q:$('q').value.trim().toLowerCase(), cand:$('cand').value, gap:parseFloat($('gap').value)||0};
   }
-  function rowsFor(o){
+  function gapOf(r){ var i=CTX.idx['V wOBA Gap']; return i==null? null : r.raw[i]; }
+  function candFilter(list,o){ return o.cand==='all'? list : list.filter(function(r){ var g=gapOf(r); return g!=null && (o.cand==='up'? g>=o.gap : -g>=o.gap); }); }
+  function rowsFor(o){ return candFilter(rowsFor0(o),o); }
+  function rowsFor0(o){
     var base=RECS.filter(function(r){ return r.Season>=o.from && r.Season<=o.to; });
     var list;
     if(mode==='team'){
@@ -118,7 +123,7 @@
         if(r.PA<o.minPA || (o.maxPA!=null && r.PA>o.maxPA)) return;
         var k=r.Team+(o.splitSeasons?'|'+r.Season:''); (g[k]=g[k]||[]).push(r);
       });
-      rowsFor.skipped=skipped;
+      rowsFor0.skipped=skipped;
       list=Object.keys(g).map(function(k){ return combine(g[k], g[k][0].Team); });
       return list.filter(function(r){ return (o.team==='all'||r.Team===o.team) && (!o.q || r.Name.toLowerCase().indexOf(o.q)>=0); });
     }
@@ -171,7 +176,7 @@
       onSort:function(k){ var c=cols.filter(function(x){return x.k===k;})[0];
         if(sortKey===k) sortDir=sortDir==='asc'?'desc':'asc'; else { sortKey=k; sortDir=c.txt?'asc':'desc'; } render(); }});
     $('status').className='status';
-    $('status').textContent=list.length+' '+(mode==='team'?'teams':(o.splitSeasons&&o.from!==o.to?'player-seasons':'players'))+(list.length>top.length?' (showing top '+top.length+')':'')+(mode==='team'&&rowsFor.skipped?' · excludes '+rowsFor.skipped+' multi-team player-seasons':'');
+    $('status').textContent=list.length+' '+(mode==='team'?'teams':(o.splitSeasons&&o.from!==o.to?'player-seasons':'players'))+(list.length>top.length?' (showing top '+top.length+')':'')+(mode==='team'&&rowsFor0.skipped?' · excludes '+rowsFor0.skipped+' multi-team player-seasons':'');
     $('more').classList.toggle('hidden', list.length<=top.length);
     $('viewing').textContent='Currently viewing seasons between '+o.from+' and '+o.to;
     updCard();
@@ -192,8 +197,11 @@
     $('posBox').classList.toggle('hidden', !('Pos' in CTX.idx));
     $('single').innerHTML='<option value="">Select</option>'+opt(ys); $('single').value=String(ys[0]);
     $('from').innerHTML=opt(seasons); $('to').innerHTML=opt(ys); $('from').value=String(seasons[0]); $('to').value=String(ys[0]);
-    ['team','pos','splitSeasons','splitTeams','single','from','to','minPA','maxPA','q'].forEach(function(id){
-      $(id).addEventListener('input',function(){ if(id==='from'||id==='to') $('single').value=''; limit=250; render(); });
+    ['team','pos','splitSeasons','splitTeams','single','from','to','minPA','maxPA','q','cand','gap'].forEach(function(id){
+      $(id).addEventListener('input',function(){
+        if(id==='from'||id==='to') $('single').value=''; limit=250;
+        if(id==='cand' && $('cand').value!=='all'){ if(PK.chosen.indexOf('V wOBA Gap')<0 && 'V wOBA Gap' in CTX.idx) PK.set(PK.chosen.concat('V wOBA Gap')); sortKey='c:V wOBA Gap'; sortDir=$('cand').value==='up'?'desc':'asc'; }
+        render(); });
     });
     document.querySelectorAll('#modes button').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-mode')); }); });
     $('more').addEventListener('click',function(){ limit=1e9; render(); });

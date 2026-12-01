@@ -41,11 +41,11 @@ var HP=(function(){
         var z=o.c==null? 0 : (o.c-mu)/sd; o.V=100+20*z; o.VW=lg+sdw*z; o.mEV=ew? es/ew : null;
       });
     });
-    var add=[{name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'}];
+    var add=[{name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'},{name:'V wOBA Gap',kind:'stat',type:'num',fmt:'d3',agg:'wavg'}];   // gap = V wOBA minus wOBA: positive means production lags the process (breakout), negative means it is ahead (regression)
     if(ie!=null) add.push({name:'EV90+',kind:'stat',type:'num',fmt:'d1',agg:'wavg'});
     add.push({name:'_vhEst',kind:'aux',type:'num',fmt:'d2',agg:'wavg'});   // 1 when the season lacks some Vicky H+ inputs (shown as italic with *)
     add.forEach(function(c){ ctx.columns.push(c); ctx.idx[c.name]=ctx.columns.length-1; ctx.meta[c.name]=c; });
-    tot.forEach(function(o){ o.g.forEach(function(r){ r.raw.push(o.V,o.VW); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } r.raw.push(est[o.t.Season]); }); });
+    tot.forEach(function(o){ o.g.forEach(function(r){ var wo=o.t.raw[iw]; r.raw.push(o.V,o.VW,wo==null? null : o.VW-wo); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } r.raw.push(est[o.t.Season]); }); });
     addIndexes(ctx,recs);
     return true;
   }
