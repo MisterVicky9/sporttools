@@ -1,6 +1,6 @@
 *{box-sizing:border-box;}
 html, body{ max-width:100%; overflow-x:hidden; }
-body{ font-family:'Segoe UI', Arial, sans-serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
+body{ font-family:'Times New Roman',Times,serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
 @media (max-width:600px){ body{ padding:12px; } }
 .page-nav{ margin:0 0 16px 0; display:flex; gap:8px; flex-wrap:wrap; }
 .page-nav a{ display:inline-block; font-size:13px; font-weight:600; color:#3A9098; text-decoration:none; background:#eaf2fb; padding:8px 14px; border-radius:8px; }

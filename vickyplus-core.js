@@ -126,7 +126,7 @@ var VP = (function(){
       var cv=refT.map(comp), cm=mean(cv), cs=sd(cv)||1;
       // 100 = IP-weighted league average (like wRC+ / FIP-): centre on the innings-weighted mean of every pitcher's season total
       var mw=0, ww=0; T.forEach(function(t){ mw+=((comp(t)-cm)/cs)*t.IPt; ww+=t.IPt; }); var mu=ww>0? mw/ww : 0;
-            var setV=function(r){ r.Cz=(comp(r)-cm)/cs-mu; r.V=100+20*r.Cz; r.VE=(lgE[s]&&lgE[s].s)? lgE[s].m-lgE[s].s*r.Cz : null; };
+      var setV=function(r){ r.Cz=(comp(r)-cm)/cs-mu; r.V=100+20*r.Cz; r.VE=(lgE[s]&&lgE[s].s)? lgE[s].m-lgE[s].s*r.Cz : null; };
       T.forEach(setV);
       S.forEach(setV);
     });

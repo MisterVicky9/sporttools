@@ -11,6 +11,7 @@
 <body>
 <div class="page-nav"><a href="index.html">← Home</a></div>
 <h2 class="pagetitle">Position Player Leaderboards</h2>
+<div class="views"><a href="hitters.html" class="on">Position Players</a><a href="defense.html">Defense</a><a href="vickyplus.html">Pitching</a></div>
 
 <div class="card">
   <div class="seg" id="modes">
@@ -45,13 +46,16 @@
 
 <script src="vickyplus-core.js"></script>
 <script src="vickyplus-ui.js"></script>
+<script src="bubbles.js"></script>
+<script src="hitterplus-core.js"></script>
+<script src="loadouts.js"></script>
 <script>
 (function(){
   var $=VPUI.$, esc=VPUI.esc;
   var CTX, RECS=[], PK, mode='player', sel=[], sortKey='', sortDir='desc', limit=250, shownRows=[], cols=[];
   var POS_ORDER=['C','1B','2B','3B','SS','LF','CF','RF','OF','DH'];
   VPUI.warHref=function(r){ return (r.id&&r.Season!=null&&String(r.SeasonLabel)===String(r.Season)&&!r._career&&mode!=='team')? 'war.html?id='+encodeURIComponent(r.id)+'&season='+r.Season : null; };
-  var DEFAULTS=['Team','Pos','G','PA','HR','R','RBI','SB','BB%','K%','AVG','OBP','SLG','wOBA','wRC+','Off','Def','WAR'];
+  var DEFAULTS=LOADOUTS.hitters.Default;
 
   function primary(v){ return v==null||v==='' ? '' : String(v).toUpperCase().split(/[\/,\- ]+/)[0]; }
 
@@ -84,7 +88,7 @@
     var from=group[0].Season, to=last.Season;
     var r={raw:raw, Name:teamName||last.Name, Season:to, Team:teamName||(Object.keys(teams).length>1?'- - -':last.Team), PA:pas, id:teamName||last.id, Pos:last.Pos,
            SeasonLabel: from===to? String(to) : from+'–'+to};
-    r.teams=teams; if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
+    r.teams=teams; r.grp=group; if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
     if(teamName){ r.players=Object.keys(group.reduce(function(m,g){ m[g.id]=1; return m; },{})).length;
       if('Team' in CTX.idx) raw[CTX.idx.Team]=teamName; if('Name' in CTX.idx) raw[CTX.idx.Name]=teamName; }
     return r;
@@ -145,6 +149,7 @@
     document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; });
   }
   function buildCard(){
+    var bo=opts();
     var stat=cols.filter(function(c){ return c.k!=='Name' && c.k!=='Season' && c.k!=='players'; });
     var multiSeason=sel.some(function(r){ return r.SeasonLabel!==sel[0].SeasonLabel; });
     var names={}; sel.forEach(function(r){ names[r.Name]=1; });
@@ -154,13 +159,13 @@
       return same ? r.SeasonLabel : nm+(multiSeason? ' '+r.SeasonLabel : '');
     };
     VPUI.launchCard(VPUI.buildCardState(sel.map(function(r){ return {label:lab(r), row:r}; }), stat,
-      {title: mode==='team' ? (n===1 ? sel[0].Name+' Offense' : 'Team Offense Comparison') : same||n===1 ? sel[0].Name : 'Position Player Comparison', team:VPUI.teamName(sel[0].Team), subtitle: same||multiSeason ? 'Season' : (mode==='team'?'Team':'Player')}));
+      {title: mode==='team' ? (n===1 ? sel[0].Name+' Offense' : 'Team Offense Comparison') : same||n===1 ? sel[0].Name : 'Position Player Comparison', team:VPUI.teamName(sel[0].Team), subtitle: same||multiSeason ? 'Season' : (mode==='team'?'Team':'Player'), bub:{kind:'hit', ctx:CTX, poolFor:function(s){ return rowsFor(Object.assign({},bo,{from:s,to:s,team:'all',q:''})); }, key:function(r){ return mode==='team'? r.Name : r.id+(bo.splitTeams?'|'+r.Team:''); }}}));
   }
   function render(){
     if(!CTX) return;
     var o=opts(); cols=buildCols(o);
     var col=cols.filter(function(c){return c.k===sortKey;})[0];
-    if(!col){ sortKey=(cols.some(function(c){return c.k==='c:wRC+';})?'c:wRC+':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':'Name')); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
+    if(!col){ sortKey=(cols.some(function(c){return c.k==='c:wRC+';})?'c:wRC+':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':(cols.some(function(c){return c.k==='c:Vicky H+';})?'c:Vicky H+':'Name'))); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
     var list=VPUI.sortRows(rowsFor(o),col,sortDir); shownRows=list; var top=list.slice(0,limit);
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
       check:{on:function(r){return selIdx(r)>=0;}, off:function(r){return sel.length>=6 && selIdx(r)<0;}},
@@ -175,8 +180,10 @@
 
   VP.fetchData('hitters-data.json').then(function(data){
     load(data);
+    return HP.fetchWeights('hitter-vplus.json').then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
+  }).then(function(){
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v1', defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
+    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), ys=seasons.slice().reverse();
     var opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
     var teams=Array.from(new Set(RECS.map(function(r){return r.Team;}))).filter(function(t){return t && t!=='- - -';}).sort();

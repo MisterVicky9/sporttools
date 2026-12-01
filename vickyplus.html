@@ -11,6 +11,7 @@
 <body>
 <div class="page-nav"><a href="index.html">← Home</a></div>
 <h2 class="pagetitle">Vicky+ Leaderboards</h2>
+<div class="views"><a href="hitters.html">Position Players</a><a href="defense.html">Defense</a><a href="vickyplus.html" class="on">Pitching</a></div>
 
 <div class="card">
   <div class="seg" id="modes">
@@ -47,6 +48,8 @@
 
 <script src="vickyplus-core.js"></script>
 <script src="vickyplus-ui.js"></script>
+<script src="bubbles.js"></script>
+<script src="loadouts.js"></script>
 <script>
 (function(){
   var $=VPUI.$, esc=VPUI.esc;
@@ -74,8 +77,8 @@
     if(mode==='team') c.push({k:'pitchers',label:'Pitchers',get:function(r){return r.pitchers;},fmt:function(v){return String(v);}});
     if(o.from!==o.to) c.push({k:'Season',label:'Season',get:function(r){return r.Season;},fmt:function(v,r){return r.SeasonLabel;}});
     var d0=function(v){ return v==null?'':String(Math.round(v)); };
-    c.push({k:'V',label:'Vicky+',bold:true,get:function(r){return r.V;},fmt:d0});
-    if(CTX.hasERA) c.push({k:'VE',label:'Vicky+ ERA',bold:true,lowBest:true,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}});
+    c.push({k:'V',label:'Vicky P+',bold:true,get:function(r){return r.V;},fmt:d0});
+    if(CTX.hasERA) c.push({k:'VE',label:'V ERA',bold:true,lowBest:true,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}});
     return c.concat(PK.cols(mode==='team'?'Team':null));
   }
   function rowsFor(o){ return VP.view(SC,o); }
@@ -98,8 +101,9 @@
     var title = mode==='team' ? (n===1? sel[0].Name+' Pitching' : 'Team Pitching Comparison')
               : same ? sel[0].Name : n===1 ? sel[0].Name : 'Pitcher Comparison';
     var teamSrc = sel[0].Team || sel[0].Name;
+    var bo=opts();
     var st=VPUI.buildCardState(sel.map(function(r){ return {label:lab(r), row:r}; }), stat,
-      {title:title, team:VPUI.teamName(teamSrc), subtitle: same||multiSeason ? 'Season' : (mode==='team'?'Team':'Pitcher')});
+      {title:title, team:VPUI.teamName(teamSrc), subtitle: same||multiSeason ? 'Season' : (mode==='team'?'Team':'Pitcher'), bub:{kind:'pit', ctx:CTX, poolFor:function(s){ return VP.view(SC,Object.assign({},bo,{from:s,to:s,team:'all',q:'',splitSeasons:true})); }, key:function(r){ return mode==='team'? r.Name : r.id+(bo.splitTeams?'|'+r.Team:''); }}});
     VPUI.launchCard(st);
   }
   function render(){
@@ -123,7 +127,7 @@
   VP.fetchData('vickyplus-data.json').then(function(data){
     CTX=VP.load(data); SC=VP.score(CTX);
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    PK=new VPUI.Picker(CTX,render);
+    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_pit_v4', loadouts:LOADOUTS.pitchers, defaults:function(c){ return LOADOUTS.pitchers.Default.filter(function(n){ return n in c.meta; }); }});
     var ys=SC.seasons.slice().reverse(), opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
     $('team').innerHTML='<option value="all">All Teams</option>'+SC.teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
     $('single').innerHTML='<option value="">Select</option>'+opt(ys); $('single').value=String(ys[0]);

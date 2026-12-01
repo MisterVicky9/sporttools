@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;}
   html, body{ max-width:100%; overflow-x:hidden; }
-  body{ font-family:'Segoe UI', Arial, sans-serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
+  body{ font-family:'Times New Roman',Times,serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
   @media (max-width:600px){ body{ padding:12px; } }
   .page-nav{ margin:0 0 16px 0; }
   .page-nav a{ display:inline-block; font-size:13px; font-weight:600; color:#3A9098; text-decoration:none; background:#E8F4F6; padding:8px 14px; border-radius:8px; }
@@ -63,6 +63,7 @@
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="site.js"></script>
+<script src="png-save.js"></script>
 </head>
 <body>
 
@@ -110,7 +111,8 @@
   <div class="result-box" id="result">
     <div class="headline" id="headline"></div>
     <div class="breakdown" id="breakdown"></div>
-    <button onclick="downloadGraphic()" style="margin-top:14px;">Download Graphic</button>
+    <button onclick="window._saveMode=null;downloadGraphic()" style="margin-top:14px;">Download Graphic</button>
+    <button class="shareBtn" onclick="window._saveMode='share';downloadGraphic()" style="margin-top:14px;">Save / Share</button>
     <button onclick="downloadJSON()" class="secondary" style="margin-top:8px;">Download JSON (for Stat Card Builder)</button>
   </div>
 </div>
@@ -748,10 +750,7 @@ function renderTradeGraphic(results){
   ctx.strokeStyle = '#0f0f0f'; ctx.lineWidth = borderW;
   ctx.stroke();
 
-  const link = document.createElement('a');
-  link.download = 'trade-comparison.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  saveCanvas(canvas, 'trade-comparison-graphic.png');
 }
 
 addTeam();

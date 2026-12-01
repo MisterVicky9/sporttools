@@ -1,0 +1,52 @@
+/* Hitter Vicky+: season z-scores of process stats, weighted, scaled to 100 +/- 20 per SD. Also adds EV90+ (EV90 as a percent of the season's PA-weighted league mean, so 100 is average). */
+var HP=(function(){
+  function fetchWeights(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('Could not load '+url); return r.json(); }); }
+
+  // adds Vicky+ and Vicky+ wOBA columns to ctx and to every record's raw row
+  function attach(ctx,recs,combine,W){
+    var names=Object.keys(W.inputs).filter(function(n){ return n in ctx.idx; });
+    if(!names.length || !('wOBA' in ctx.idx)) return false;
+    var groups={}; recs.forEach(function(r){ (groups[r.id+'|'+r.Season]=groups[r.id+'|'+r.Season]||[]).push(r); });
+    var tot=Object.keys(groups).map(function(k){ var g=groups[k]; return {g:g, t:g.length===1?g[0]:combine(g)}; });
+    var bySeason={}; tot.forEach(function(o){ (bySeason[o.t.Season]=bySeason[o.t.Season]||[]).push(o); });
+    var raw=[];
+    Object.keys(bySeason).forEach(function(s){
+      var list=bySeason[s], ref=list.filter(function(o){ return o.t.PA>=W.refPA; });
+      var st={};
+      names.forEach(function(n){
+        var v=ref.map(function(o){ return o.t.raw[ctx.idx[n]]; }).filter(function(x){ return x!=null; });
+        var m=v.reduce(function(a,b){return a+b;},0)/v.length;
+        st[n]={m:m, s:Math.sqrt(v.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(v.length-1))||1};
+      });
+      list.forEach(function(o){
+        var c=0, ws=0;
+        names.forEach(function(n){
+          var x=o.t.raw[ctx.idx[n]]; if(x==null) return;
+          c+=W.signs[n]*W.inputs[n]*Math.max(-4,Math.min(4,(x-st[n].m)/st[n].s)); ws+=W.inputs[n];
+        });
+        o.c=ws? c/ws : null;
+      });
+    });
+    var iw=ctx.idx.wOBA, ie=ctx.idx.EV90;
+    Object.keys(bySeason).forEach(function(s){
+      var list=bySeason[s], pa=0, wo=0;
+      list.forEach(function(o){ var x=o.t.raw[iw]; if(x!=null){ pa+=o.t.PA; wo+=x*o.t.PA; } });
+      var lg=wo/pa, ref=list.filter(function(o){ return o.t.PA>=W.refPA && o.t.raw[iw]!=null; });
+      var m=ref.reduce(function(a,o){return a+o.t.raw[iw];},0)/ref.length;
+      var sdw=Math.sqrt(ref.reduce(function(a,o){ return a+Math.pow(o.t.raw[iw]-m,2); },0)/(ref.length-1));
+      var ew=0, es=0; if(ie!=null) list.forEach(function(o){ var e=o.t.raw[ie]; if(e!=null && o.t.PA>=W.refPA){ ew+=o.t.PA; es+=e*o.t.PA; } });
+      var cl=list.filter(function(o){ return o.t.PA>=W.refPA && o.c!=null; }), cw=0, cs=0; cl.forEach(function(o){ cw+=o.t.PA; cs+=o.c*o.t.PA; });
+      var mu=cs/cw, sd=Math.sqrt(cl.reduce(function(a,o){ return a+(o.c-mu)*(o.c-mu); },0)/(cl.length-1))||1;
+      list.forEach(function(o){
+        var z=o.c==null? 0 : (o.c-mu)/sd; o.V=100+20*z; o.VW=lg+sdw*z; o.mEV=ew? es/ew : null;
+      });
+    });
+    ctx.columns.push({name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'});
+    if(ie!=null){ ctx.columns.push({name:'EV90+',kind:'stat',type:'num',fmt:'d1',agg:'wavg'}); ctx.idx['EV90+']=ctx.columns.length-1; ctx.meta['EV90+']=ctx.columns[ctx.columns.length-1]; }
+    var nc=ctx.columns.length-(ie!=null?1:0);
+    ctx.idx['Vicky H+']=nc-2; ctx.idx['V wOBA']=nc-1; ctx.meta['Vicky H+']=ctx.columns[nc-2]; ctx.meta['V wOBA']=ctx.columns[nc-1];
+    tot.forEach(function(o){ o.g.forEach(function(r){ r.raw.push(o.V,o.VW); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } }); });
+    return true;
+  }
+  return {fetchWeights:fetchWeights, attach:attach};
+})();

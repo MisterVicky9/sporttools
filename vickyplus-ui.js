@@ -26,7 +26,7 @@ var VPUI = (function(){
     var h='<thead><tr>'+(o.check?'<th class="nosort"></th>':'')+(o.rank?'<th class="nosort">#</th>':'');
     o.cols.forEach(function(c){
       var sortable=o.onSort && c.sortable!==false;
-      h+='<th class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.k===o.sortKey?'sorted ':'')+(sortable?'':'nosort')+'" data-k="'+esc(c.k)+'">'+esc(c.label)+(c.k===o.sortKey?(o.sortDir==='asc'?' ▲':' ▼'):'')+'</th>';
+      h+='<th class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.k===o.sortKey?'sorted ':'')+(sortable?'':'nosort')+'" data-k="'+esc(c.k)+'">'+lab(c.label)+(c.k===o.sortKey?(o.sortDir==='asc'?' ▲':' ▼'):'')+'</th>';
     });
     h+='</tr></thead><tbody>';
     o.rows.forEach(function(r,i){
@@ -50,8 +50,10 @@ var VPUI = (function(){
   }
 
   // Column picker: shared selection (saved in localStorage) across pages.
+  var SUBS={'Vicky P+':'Vicky<sub>P</sub>+','V ERA':'<sub>V</sub>ERA','Vicky H+':'Vicky<sub>H</sub>+','V wOBA':'<sub>V</sub>wOBA'};
+  function lab(n){ return SUBS[n]||esc(n); }
   function Picker(ctx,onChange,opts){
-    var self=this; this.ctx=ctx; this.onChange=onChange; this.key=(opts&&opts.key)||LS_KEY; this.defaults=(opts&&opts.defaults)||function(c){ return VP.defaultCols(c); };
+    var self=this; this.ctx=ctx; this.onChange=onChange; this.key=(opts&&opts.key)||LS_KEY; this.only=opts&&opts.only; this.defaults=(opts&&opts.defaults)||function(c){ return VP.defaultCols(c); };
     var saved=null; try{ saved=JSON.parse(lsGet(this.key)); }catch(e){}
     this.chosen=Array.isArray(saved)? saved.filter(function(n){ return n in ctx.meta; }) : this.defaults(ctx);
     $('pickQ').addEventListener('input',function(){ self.draw(); });
@@ -59,25 +61,36 @@ var VPUI = (function(){
     $('pickClear').addEventListener('click',function(){ self.set([]); });
     $('pickReset').addEventListener('click',function(){ self.set(self.defaults(ctx)); });
     $('pickStats').addEventListener('click',function(){
-      self.set(self.chosen.concat(ctx.columns.filter(function(c){return c.kind==='stat'&&self.chosen.indexOf(c.name)<0;}).map(function(c){return c.name;})));
+      self.set(self.chosen.concat(ctx.columns.filter(function(c){return c.kind==='stat'&&self.chosen.indexOf(c.name)<0&&(!self.only||self.only.indexOf(c.name)>=0);}).map(function(c){return c.name;})));
     });
     $('picker').addEventListener('change',function(e){
       var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
       if(e.target.checked&&i<0) self.chosen.push(n); else if(!e.target.checked&&i>=0) self.chosen.splice(i,1);
       self.save(); onChange();
+      var o=$('loadouts'); if(o) [].forEach.call(o.querySelectorAll('button'),function(x){ x.classList.remove('on'); });
     });
+    if(opts&&opts.loadouts){
+      var bar=document.createElement('div'); bar.className='loadouts'; bar.id='loadouts';
+      bar.innerHTML='<span>Loadout</span>'+Object.keys(opts.loadouts).map(function(k){ return '<button type="button" data-l="'+esc(k)+'">'+esc(k)+'</button>'; }).join('');
+      $('picker').insertAdjacentElement('beforebegin',bar);
+      var dl=opts.loadouts.Default; if(dl&&JSON.stringify(self.chosen)===JSON.stringify(dl.filter(function(n){ return n in ctx.meta; }))) bar.querySelector('[data-l="Default"]').classList.add('on');
+      bar.addEventListener('click',function(e){
+        var k=e.target.getAttribute('data-l'); if(k===null) return;
+        var v=opts.loadouts[k]; if(typeof v==='function') v=v(); self.set(v.filter(function(n){ return n in ctx.meta; })); [].forEach.call(bar.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===e.target); });
+      });
+    }
     this.draw();
   }
   Picker.prototype.save=function(){ lsSet(this.key,JSON.stringify(this.chosen)); };
-  Picker.prototype.set=function(a){ this.chosen=a; this.save(); this.draw(); this.onChange(); };
+  Picker.prototype.set=function(a){ [].forEach.call(document.querySelectorAll('#loadouts button'),function(x){ x.classList.remove('on'); }); this.chosen=a; this.save(); this.draw(); this.onChange(); };
   Picker.prototype.draw=function(){
     var self=this, q=$('pickQ').value.trim().toLowerCase();
     ['info','stat'].forEach(function(kind){
       var h='';
       self.ctx.columns.forEach(function(c){
-        if(c.kind!==kind || c.name==='Name' || c.name==='Season') return;
+        if(c.kind!==kind || c.name==='Name' || c.name==='Season' || (self.only && self.only.indexOf(c.name)<0)) return;
         if(q && c.name.toLowerCase().indexOf(q)<0) return;
-        h+='<label><input type="checkbox" data-n="'+esc(c.name)+'"'+(self.chosen.indexOf(c.name)>=0?' checked':'')+'>'+esc(c.name)+'</label>';
+        h+='<label><input type="checkbox" data-n="'+esc(c.name)+'"'+(self.chosen.indexOf(c.name)>=0?' checked':'')+'>'+lab(c.name)+'</label>';
       });
       $(kind==='info'?'pickInfo':'pickStat').innerHTML=h||'<span style="font-size:12px;color:#999">none</span>';
     });
@@ -104,12 +117,18 @@ var VPUI = (function(){
   function buildCardState(columns, statCols, opts){
     columns=columns.slice(0,6);
     var rows=statCols.map(function(c){
-      return {label:c.label, isPctl:false, values:columns.map(function(k){
+      return {label:c.label, labelHtml:SUBS[c.label]||'', isPctl:false, values:columns.map(function(k){
         var v=c.get(k.row), s=c.fmt? c.fmt(v,k.row) : (v==null?'':String(v));
         return {value:(s===''||s==null)?'—':String(s), rawstat:''};
       })};
     });
-    return {version:1, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
+    var note='';
+    if(opts.bub && typeof BUB!=='undefined'){
+      var B=BUB.compute(Object.assign({cols:columns, stats:statCols}, opts.bub));
+      rows.forEach(function(r,i){ r.values.forEach(function(v,j){ if(B.pct[i][j]!=null) v.pct=B.pct[i][j]; }); });
+      note=B.note;
+    }
+    return {version:1, note:note, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
       columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:CARD_COLORS[i]||'#333333', photo:null}; }), rows:rows};
   }
   function launchCard(state){
@@ -147,13 +166,13 @@ var VPUI = (function(){
       var f=function(v,r){ return cur.fmt? cur.fmt(v,r) : (Math.abs(v)>=100? String(Math.round(v)) : (+v.toFixed(3)).toString()); };
       var g='', t;
       for(t=lo;t<=hi+step/2;t+=step){ var yy=y(t); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e4e4e4"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#888">'+esc(f(+t.toFixed(6)))+'</text>'; }
-      if(lg.length) g+='<path d="'+lg.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#C8202F" stroke-width="2" stroke-dasharray="5 4"/>'+lg.map(function(p){ return '<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="2.5" fill="#C8202F"/>'; }).join('');
+      if(lg.length) g+='<path d="'+lg.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#E3A008" stroke-width="2" stroke-dasharray="5 4"/>'+lg.map(function(p){ return '<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="2.5" fill="#E3A008"/>'; }).join('');
       sea.forEach(function(s){ g+='<text x="'+x(s)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#888">'+s+'</text>'; });
       g+='<path d="'+pts.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#3A9098" stroke-width="2.5"/>';
       pts.forEach(function(p){ g+='<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="4" fill="#3A9098"/><text x="'+x(p.Season)+'" y="'+(y(p.y)-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#222">'+esc(f(p.y,p.r))+'</text>'; });
       o.host.querySelector('.chartsvg').innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(cur.label)+' by season">'+g+'</svg>';
     }
-    o.host.innerHTML='<div style="margin:0 0 6px"><select class="chartsel" aria-label="Chart stat" style="padding:6px 8px;border:1px solid #cfc8b8;border-radius:4px;font-size:14px;background:#fff">'+opts.map(function(c){ return '<option value="'+esc(c.k)+'"'+(c===cur?' selected':'')+'>'+esc(c.label)+'</option>'; }).join('')+'</select> <label style="font-size:13px;color:#C8202F;margin-left:10px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="chartlg"'+(showLg?' checked':'')+'> - - League average</label></div><div class="chartsvg"></div>';
+    o.host.innerHTML='<div style="margin:0 0 6px"><select class="chartsel" aria-label="Chart stat" style="padding:6px 8px;border:1px solid #cfc8b8;border-radius:4px;font-size:14px;background:#fff">'+opts.map(function(c){ return '<option value="'+esc(c.k)+'"'+(c===cur?' selected':'')+'>'+esc(c.label)+'</option>'; }).join('')+'</select> <label style="font-size:13px;color:#A87400;margin-left:10px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="chartlg"'+(showLg?' checked':'')+'> - - League average</label></div><div class="chartsvg"></div>';
     o.host.querySelector('.chartsel').onchange=function(){ var k=this.value; cur=opts.filter(function(c){return c.k===k;})[0]; chartKey=k; draw(); };
     o.host.querySelector('.chartlg').onchange=function(){ showLg=this.checked; lsSet('vp_chart_lg',showLg?'1':'0'); draw(); };
     draw();

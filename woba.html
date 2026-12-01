@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;}
   html, body{ max-width:100%; overflow-x:hidden; }
-  body{ font-family:'Segoe UI', Arial, sans-serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
+  body{ font-family:'Times New Roman',Times,serif; background:#e8e8e8; margin:0; padding:24px; color:#222; }
   @media (max-width:600px){ body{ padding:12px; } }
   .page-nav{ margin:0 0 16px 0; }
   .page-nav a{ display:inline-block; font-size:13px; font-weight:600; color:#3A9098; text-decoration:none; background:#E8F4F6; padding:8px 14px; border-radius:8px; }
@@ -56,6 +56,7 @@
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="site.js"></script>
+<script src="png-save.js"></script>
 </head>
 <body>
 
@@ -66,6 +67,10 @@
   <label style="font-size:13px; font-weight:700; margin-right:8px;">Card Theme:</label>
   <select id="teamTheme" onchange="applyTeamTheme()" style="padding:7px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px;"></select>
   <div class="hint" style="margin-top:6px;">Colors the graphic's header and accent strip. Each column's Team field is separate.</div>
+  <details style="margin-top:8px;"><summary style="cursor:pointer; font-size:13px;">Advanced</summary>
+    <label style="font-size:13px; margin-right:8px;">Multi-player file name:</label>
+    <select id="fileNames" onchange="try{localStorage.setItem('graphicFileNames',this.value)}catch(e){}" style="padding:5px 8px;"><option value="multi">Multi player</option><option value="names">Player names</option></select>
+  </details>
 </div>
 
 <div class="headshot-row">
@@ -112,14 +117,15 @@
   <div id="extraColumnsContainer"></div>
 
   <button type="button" class="toggle-btn" onclick="addExtraColumn()" id="addColBtn" style="display:block; margin-top:18px;">+ Add Another Column ▾</button>
-  <div class="hint" id="colCountHint">1 of 6 columns used.</div>
+  <div class="hint plain" id="colCountHint">1 of 6 columns used.</div>
 
   <button onclick="calc()">Calculate</button>
 
   <div class="result-box" id="result">
     <div class="headline" id="headline"></div>
     <div class="breakdown" id="breakdown"></div>
-    <button onclick="downloadGraphic()" style="margin-top:14px;">Download Graphic</button>
+    <button onclick="window._saveMode=null;downloadGraphic()" style="margin-top:14px;">Download Graphic</button>
+    <button class="shareBtn" onclick="window._saveMode='share';downloadGraphic()" style="margin-top:14px;">Save / Share</button>
     <button onclick="downloadJSON()" class="secondary" style="margin-top:8px;">Download JSON (for Stat Card Builder)</button>
   </div>
 </div>
@@ -425,6 +431,11 @@ function loadColumnImages(columns, callback){
 }
 
 // export graphic
+function fileWho(columns){
+  const n = [...new Set(columns.map(c=>c.name).filter(Boolean))];
+  let mode = 'multi'; try{ mode = localStorage.getItem('graphicFileNames') || 'multi'; }catch(e){}
+  return n.length > 1 ? (mode === 'names' ? n.join(' ') : 'multi player') : (n[0] || '');
+}
 function renderGraphicCanvas(title, rows, columns){
   const scale = 2;
   const numDataCols = columns.length;
@@ -535,15 +546,13 @@ function renderGraphicCanvas(title, rows, columns){
   ctx.strokeStyle = '#0f0f0f'; ctx.lineWidth = borderW;
   ctx.stroke();
 
-  const link = document.createElement('a');
-  link.download = title.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  saveCanvas(canvas, [fileWho(columns), title, 'graphic'].join(' ').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.png');
 }
 
 function truncate(str, n){
   return str.length > n ? str.slice(0, n-1) + '…' : str;
 }
+try{ var _fn=localStorage.getItem('graphicFileNames'); if(_fn) document.getElementById('fileNames').value=_fn; }catch(e){}
 </script>
 
 </body>

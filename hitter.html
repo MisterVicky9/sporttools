@@ -14,12 +14,13 @@
 <div class="meta" id="pmeta"></div>
 
 <div class="card">
-  <div class="panel"><div class="row">
-    <label class="chk"><input type="checkbox" id="splitTeams" checked> Split Teams</label>
-    <button class="btn secondary" id="colsBtn" type="button">Columns</button>
-    <button class="btn" id="csvBtn" type="button">Download CSV</button>
-    <button class="btn" id="cardBtn" type="button">Build Stat Card</button>
-  </div></div>
+  <div class="panel">
+    <div class="row">
+      <button class="btn secondary" id="colsBtn" type="button">Columns</button>
+      <button class="btn" id="csvBtn" type="button">Download CSV</button>
+      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button>
+    </div>
+  </div>
   <div id="pickerHost"></div>
   <div class="status" id="status">Loading…</div>
   <div class="tablewrap"><table id="tbl"></table></div>
@@ -28,11 +29,14 @@
 
 <script src="vickyplus-core.js"></script>
 <script src="vickyplus-ui.js"></script>
+<script src="bubbles.js"></script>
+<script src="hitterplus-core.js"></script>
+<script src="loadouts.js"></script>
 <script>
 (function(){
   var $=VPUI.$, CTX, RECS=[], mine=[], PK, cols=[], tableRows=[], last;
   var id=new URLSearchParams(location.search).get('id');
-  var DEFAULTS=['G','PA','HR','R','RBI','SB','BB%','K%','AVG','OBP','SLG','wOBA','wRC+','Off','Def','WAR'];
+  var DEFAULTS=LOADOUTS.hitters.Default;
   VPUI.warHref=function(r){ return (r.id&&r.Season!=null&&String(r.SeasonLabel)===String(r.Season)&&!r._career)? 'war.html?id='+encodeURIComponent(r.id)+'&season='+r.Season : null; };
   var METRIC='wRC+';
 
@@ -59,7 +63,7 @@
     });
     var teams={}; group.forEach(function(g){ teams[g.Team]=1; });
     var from=group[0].Season, to=lastR.Season, multi=Object.keys(teams).length>1;
-    var r={raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, SeasonLabel:from===to?String(to):from+'–'+to};
+    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, SeasonLabel:from===to?String(to):from+'–'+to};
     if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
     return r;
   }
@@ -71,48 +75,53 @@
       POP={}; Object.keys(m).forEach(function(k){ var g=m[k], t=g.length===1?g[0]:combine(g); if(t.PA>=100) (POP[t.Season]=POP[t.Season]||[]).push(t); }); }
     return POP[s]||[];
   }
+  var sel=[];
+  function selIdx(r){ return sel.indexOf(r); }
+  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length; document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; }); }
   function render(){
-    var split=$('splitTeams').checked, rows=[], bySeason={};
-    mine.forEach(function(r){ (bySeason[r.Season]=bySeason[r.Season]||[]).push(r); });
+    var split=true, rows=[], bySeason={}, sub=mine, ss=true;
+    sub.forEach(function(r){ (bySeason[r.Season]=bySeason[r.Season]||[]).push(r); });
     var totals=Object.keys(bySeason).map(Number).sort().map(function(s){
       var g=bySeason[s]; if(g.length===1){ g[0]._k='total'; return g[0]; }
       var t=combine(g); t._k='total'; t._stints=g; return t;
     });
+    var per=totals;
+    if(!ss){ var one=combine(sub); one._k='total'; totals=[one]; }
     totals.forEach(function(t){
-      if(split && t._stints){ t._stints.slice().sort(function(a,b){return b.PA-a.PA;}).forEach(function(s){ s._k='stint'; rows.push(s); }); }
+      if(ss && split && t._stints){ t._stints.slice().sort(function(a,b){return b.PA-a.PA;}).forEach(function(s){ s._k='stint'; rows.push(s); }); }
       rows.push(t);
     });
     var career=combine(mine); career._k='total'; career._career=true; career.SeasonLabel='Career'; career.Team='';
-    if(totals.length>1) rows.push(career);
+    if(ss && totals.length>1 && sub.length===mine.length) rows.push(career);
     tableRows=rows;
     cols=[
       {k:'Name',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},
       {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
-    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,rowClass:function(r){return r._k==='stint'?'stint':'total';}});
-    VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:totals, pop:popFor, wt:function(r){ return r.PA; }, seasons:Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), def:'c:'+METRIC});
-    $('status').textContent='';
+    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(r){return sel.length>=6 && selIdx(r)<0;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
+    VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, pop:popFor, wt:function(r){ return r.PA; }, seasons:Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), def:'c:'+METRIC});
+    $('status').textContent=''; sel=sel.filter(function(r){ return rows.indexOf(r)>=0; }); updCard();
   }
 
   VP.fetchData('hitters-data.json').then(function(data){
     load(data);
+    return HP.fetchWeights('hitter-vplus.json').then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
+  }).then(function(){
     mine=RECS.filter(function(r){return r.id===String(id);});
     if(!mine.length){ $('status').className='status err'; $('status').textContent='Player not found.'; return; }
     if(!(METRIC in CTX.idx)) METRIC='WAR';
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v1', defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
+    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=mine.map(function(r){return r.Season;}), lo=Math.min.apply(null,seasons), hi=Math.max.apply(null,seasons);
     last=mine.filter(function(r){return r.Season===hi;}).sort(function(a,b){return b.PA-a.PA;})[0];
     var career=combine(mine), cm=val(career,METRIC);
     $('pname').textContent=mine[0].Name; document.title=mine[0].Name+' – Position Players';
     $('pmeta').textContent=(last.Team?last.Team+' · ':'')+(lo===hi?lo:lo+'–'+hi)+' · '+Math.round(career.PA)+' PA in the data'+(cm!=null?' · career '+METRIC+' '+(METRIC==='WAR'?cm.toFixed(1):Math.round(cm)):'');
-    $('splitTeams').addEventListener('input',render);
+    $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0&&sel.length<6) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
     $('csvBtn').addEventListener('click',function(){ VPUI.downloadCSV(cols,tableRows,'player_'+mine[0].Name.replace(/\W+/g,'_')+'.csv',false); });
     $('cardBtn').addEventListener('click',function(){
-      var tot=tableRows.filter(function(r){return r._k==='total';}), car=tot.filter(function(r){return r._career;})[0];
-      var yrs=tot.filter(function(r){return !r._career;}).slice(-(car?5:6));
-      var cc=yrs.concat(car?[car]:[]).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
-      VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name';}), {title:mine[0].Name, team:VPUI.teamName(last.Team), subtitle:'Season'}));
+      var cc=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
+      VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name';}), {title:mine[0].Name, team:VPUI.teamName(last.Team), subtitle:'Season', bub:{kind:'hit', ctx:CTX, poolFor:popFor, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.grp||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
     });
     render();
   }).catch(function(e){ $('status').className='status err'; $('status').textContent=(location.protocol==='file:'?'Open this page from the website (or a local server). ':'')+e.message; });

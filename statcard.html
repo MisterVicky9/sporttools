@@ -20,9 +20,10 @@
     --col8:#00796B;
   }
   *{box-sizing:border-box;}
+  #card, #card *{ font-family:'Segoe UI',Arial,sans-serif; }
   html, body{ max-width:100%; overflow-x:hidden; }
   body{
-    font-family:'Segoe UI', Arial, sans-serif;
+    font-family:'Times New Roman',Times,serif;
     background:#e8e8e8;
     margin:0;
     padding:24px;
@@ -85,6 +86,9 @@
     box-shadow:0 4px 16px rgba(0,0,0,0.18);
     transform-origin: top left;
   }
+  #statBody .label-cell sub{font-size:.7em;line-height:0;vertical-align:sub}
+  #bubbleNote{font:600 11px Arial,sans-serif;color:#777;padding:6px 14px 12px;outline:none}
+  #bubbleNote:empty,#card:not(.has-bub) #bubbleNote{display:none}
   #wm{position:absolute;right:14px;bottom:8px;display:none;align-items:center;gap:5px;font:600 12px Arial,sans-serif;color:#000;opacity:.4;pointer-events:none}
   #wm svg{width:11px;height:11px;fill:currentColor}
   .header{
@@ -324,6 +328,8 @@
 </style>
 <script>var EMBED=/[?&]embed=1/.test(location.search); if(EMBED) document.documentElement.classList.add('embedmode');</script>
 <script src="site.js"></script>
+<script src="png-save.js"></script>
+<script>window._noWM=true;</script>
 </head>
 <body>
 
@@ -358,7 +364,7 @@
       <option value="statcast">Statcast Percentile Comparison (blank)</option>
     </select>
     <button onclick="loadTemplate()">Load Template</button>
-    <div class="hint">Loading a template replaces all rows with its stat labels (values reset to 0). Columns are kept. The Statcast template switches the card to Percentile Bars.</div>
+    <div class="hint warn">Loading a template replaces all rows with its stat labels (values reset to 0). Columns are kept. The Statcast template switches the card to Percentile Bars.</div>
 
     <h3 style="margin-top:20px;">Card Style</h3>
     <select id="cardStyleSelect" onchange="setCardStyle(this.value)">
@@ -367,10 +373,20 @@
       <option value="draft">Draft Picks by Round</option>
     </select>
     <div class="hint">In Percentile Bars mode, drag the bar or type in the badge to set a value. The number next to the bar is the actual stat, entered by hand.</div>
+    <div id="bubBox" style="display:none;margin-top:10px;">
+      <button onclick="toBubbles()">Convert to Savant style</button>
+      <button class="secondary" onclick="toTable()">Back to table</button>
+      <div class="hint">Bubbles show each stat's percentile for the time period in the note on the card. Rows without a percentile stay as numbers.</div>
+    </div>
 
-    <h3 style="margin-top:20px;">Watermark</h3>
-    <input type="text" id="wmText" placeholder="@username" oninput="updateWM()" style="width:100%;box-sizing:border-box;">
-    <label style="display:block;margin-top:6px;"><input type="checkbox" id="wmX" onchange="updateWM()"> X logo</label>
+    <details style="margin-top:20px;"><summary style="cursor:pointer;font-weight:700;">Advanced</summary>
+      <label style="display:block;margin-top:8px;"><input type="checkbox" id="wmOn" checked onchange="updateWM()"> Show watermark</label>
+      <input type="text" id="wmText" value="@MisterVicky9 | mistervicky9.github.io/sporttools" placeholder="@username" oninput="updateWM()" style="width:100%;box-sizing:border-box;margin-top:6px;">
+      <label style="display:block;margin-top:6px;"><input type="checkbox" id="wmX" checked onchange="updateWM()"> X logo</label>
+      <label style="display:block;margin-top:8px;">File name</label>
+      <input type="text" id="fileName" placeholder="Card title" style="width:100%;box-sizing:border-box;">
+      <div class="hint">Leave blank to use the title on the graphic.</div>
+    </details>
 
     <div id="draftControls" style="display:none;">
       <h3 style="margin-top:20px;">Draft Picks</h3>
@@ -389,7 +405,7 @@
     <div class="hint" id="rowConvertStatus" style="margin-top:0;">Pick a row, then choose a button. Rows can be mixed on the same card.</div>
 
     <h3 style="margin-top:20px;">Save &amp; Load</h3>
-    <div class="hint" style="margin-top:0;" id="autosaveStatus">Auto-saves in your browser.</div>
+    <div class="hint plain" style="margin-top:0;" id="autosaveStatus">Auto-saves in your browser.</div>
     <button onclick="exportProgress()">Export Progress (.json)</button>
     <button class="secondary" onclick="document.getElementById('importFileInput').click()">Load Progress</button>
     <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
@@ -424,8 +440,9 @@
       <input type="number" id="exportRatioW" value="3" min="1" step="any" style="width:70px;" aria-label="Ratio width"> :
       <input type="number" id="exportRatioH" value="2" min="1" step="any" style="width:70px;" aria-label="Ratio height">
     </div>
-    <button class="export" onclick="exportPNG()" style="margin-top:12px;">Download PNG</button>
-    <div class="hint">Controls are excluded from the export.</div>
+    <button class="export" onclick="window._saveMode=null;exportPNG()" style="margin-top:12px;">Download PNG</button>
+    <button class="export shareBtn" onclick="window._saveMode='share';exportPNG()" style="margin-top:12px;">Save / Share</button>
+    <div class="hint plain">Controls are excluded from the export.</div>
   </div>
 
   <div class="card-wrapper">
@@ -467,6 +484,7 @@
         </tbody>
       </table>
       <div id="draftView"></div>
+      <div id="bubbleNote" contenteditable="true"></div>
       <div id="wm"></div>
     </div>
   </div>
@@ -1162,6 +1180,29 @@ function makeRowBaseStat(){
   showRowConvertStatus('"'+label+'" is back to a plain base stat.');
 }
 
+function updateBubUI(){
+  document.getElementById('bubBox').style.display = document.querySelector('#statBody td[data-pct]') ? 'block' : 'none';
+  document.getElementById('card').classList.toggle('has-bub', !!document.querySelector('#statBody tr.pctl-row'));
+}
+function toBubbles(){
+  document.querySelectorAll('#statBody tr').forEach(tr=>{
+    const tds = Array.from(tr.querySelectorAll('td[class^="col-c"]'));
+    if(!tds.length || !tds.some(td=>td.dataset.pct) || tr.classList.contains('pctl-row')) return;
+    tr.classList.add('pctl-row');
+    tds.forEach(td=>{ td.dataset.orig = td.dataset.orig || td.textContent.trim(); if(!td.dataset.pct) return; td.textContent = td.dataset.pct; td.dataset.rawstat = td.dataset.orig; updatePercentileCell(td); });
+  });
+  updateBubUI(); scheduleScaleUpdate(); scheduleAutosave();
+}
+function toTable(){
+  document.querySelectorAll('#statBody tr.pctl-row').forEach(tr=>{
+    const tds = Array.from(tr.querySelectorAll('td[class^="col-c"]'));
+    if(!tds.length) return;
+    tr.classList.remove('pctl-row');
+    tds.forEach(td=>{ if(!td.querySelector('.pctl-wrap')) return; td.innerHTML = ''; td.contentEditable = 'true'; td.textContent = td.dataset.orig; });
+  });
+  updateBubUI(); scheduleScaleUpdate(); scheduleAutosave();
+}
+
 const DRAFT_TIERS = ['bust','depth','role','legit','goat'];
 const DRAFT_ARROW = { bust:'#ff3b3b', depth:'#ff8c00', role:'#ffe600', legit:'#2ecc40', goat:'#2f7df6' };
 const DRAFT_LABELS = { bust:'Certified bust', depth:'OK depth', role:'Good role players', legit:'Legit picks', goat:'Goat', inj:'Injury concerns', star:'* Traded for a second-round pick', rl:'ROUND',
@@ -1594,10 +1635,7 @@ function exportPNG(){
     card.style.transform = prevTransform;
     noExportEls.forEach(el=> el.style.visibility = 'visible');
     ctrlCols.forEach(el=> el.style.display = '');
-    const link = document.createElement('a');
-    link.download = 'player-stat-card.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    saveCanvas(canvas, (document.getElementById('fileName').value.trim() || (document.querySelector('.header h1')||{}).textContent || 'stat-card').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.png');
   }).catch(err=>{
     restoreLook();
     card.style.transform = prevTransform;
@@ -1658,10 +1696,10 @@ const AUTOSAVE_KEY = 'statCardBuilder_autosave_v1';
 
 const X_LOGO='<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 function updateWM(){
-  const t=document.getElementById('wmText').value.trim(), x=document.getElementById('wmX').checked, w=document.getElementById('wm');
+  const on=document.getElementById('wmOn').checked, t=document.getElementById('wmText').value.trim(), x=document.getElementById('wmX').checked, w=document.getElementById('wm');
   w.innerHTML=(x?X_LOGO:'')+(t?'<span></span>':'');
   if(t) w.querySelector('span').textContent=t;
-  w.style.display=(t||x)?'flex':'none';
+  w.style.display=(on&&(t||x))?'flex':'none';
   if(typeof scheduleAutosave==='function') scheduleAutosave();
 }
 // save and load
@@ -1674,7 +1712,8 @@ function serializeCard(){
   state.team = document.getElementById('teamSelect').value;
   state.cardStyle = document.getElementById('cardStyleSelect').value;
   if(state.cardStyle === 'draft') state.draft = draft;
-  state.wm = { t: document.getElementById('wmText').value, x: document.getElementById('wmX').checked };
+  state.wm = { t: document.getElementById('wmText').value, x: document.getElementById('wmX').checked, on: document.getElementById('wmOn').checked };
+  state.note = document.getElementById('bubbleNote').textContent.trim();
 
   const mainImg = document.getElementById('photoFrame').querySelector('img');
   state.mainPhoto = mainImg ? mainImg.src : null;
@@ -1697,7 +1736,7 @@ function serializeCard(){
   const colClasses = headerCells.map(td=>td.className);
   document.querySelectorAll('#statBody tr').forEach(tr=>{
     const labelCell = tr.querySelector('.label-cell');
-    const rowData = { label: labelCell ? labelCell.textContent : '', isPctl: tr.classList.contains('pctl-row'), values: [] };
+    const rowData = { label: labelCell ? labelCell.textContent : '', labelHtml: (labelCell && labelCell.querySelector('sub')) ? labelCell.innerHTML : '', isPctl: tr.classList.contains('pctl-row'), values: [] };
     colClasses.forEach(cls=>{
       const td = tr.querySelector('.'+cls);
       if(!td){ rowData.values.push({value:'0', rawstat:''}); return; }
@@ -1705,7 +1744,7 @@ function serializeCard(){
       const rawstatEl = td.querySelector('.pctl-rawstat');
       const value = badge ? badge.textContent.trim() : td.textContent.trim();
       const rawstat = rawstatEl ? rawstatEl.textContent.trim() : (td.dataset.rawstat || '');
-      rowData.values.push({ value, rawstat });
+      rowData.values.push({ value, rawstat, pct: td.dataset.pct||'', orig: td.dataset.orig||'' });
     });
     state.rows.push(rowData);
   });
@@ -1715,8 +1754,11 @@ function serializeCard(){
 
 function restoreCard(state){
   if(!state || !state.columns || !state.rows) return;
-  const wm = state.wm || {t:'', x:false};
-  document.getElementById('wmText').value = wm.t; document.getElementById('wmX').checked = wm.x; updateWM();
+  let wm = state.wm;
+  if(!wm || (wm.on===undefined && !wm.t && !wm.x)) wm = {t:'@MisterVicky9 | mistervicky9.github.io/sporttools', x:true, on:true};
+  if(wm.t==='@MisterVicky9') wm.t='@MisterVicky9 | mistervicky9.github.io/sporttools';
+  document.getElementById('wmText').value = wm.t; document.getElementById('wmX').checked = wm.x; document.getElementById('wmOn').checked = wm.on!==false; updateWM();
+  document.getElementById('bubbleNote').textContent = state.note || '';
 
   const h1 = document.querySelector('.header h1');
   if(h1 && state.title !== undefined) h1.textContent = state.title;
@@ -1761,11 +1803,14 @@ function restoreCard(state){
   state.rows.forEach(rowData=>{
     const cells = rowData.values.map(v=>v.value);
     const tr = buildRow([rowData.label, ...cells]);
+    if(rowData.labelHtml) tr.querySelector('.label-cell').innerHTML = rowData.labelHtml.replace(/<(?!\/?sub>)[^>]*>/g,'');
     body.appendChild(tr);
     const tds = tr.querySelectorAll('td[class^="col-c"]');
     tds.forEach((td, idx)=>{
       const rs = rowData.values[idx] ? rowData.values[idx].rawstat : '';
       if(rs) td.dataset.rawstat = rs;
+      const cv = rowData.values[idx];
+      if(cv && cv.pct){ td.dataset.pct = cv.pct; td.dataset.orig = cv.orig || cv.value; }
     });
   });
 
@@ -1818,13 +1863,14 @@ function restoreCard(state){
     if(!tr) return;
     if(rowData.isPctl){
       tr.classList.add('pctl-row');
-      tr.querySelectorAll('td[class^="col-c"]').forEach(updatePercentileCell);
+      tr.querySelectorAll('td[class^="col-c"]').forEach(td=>{ if(!tr.querySelector('td[data-pct]') || td.dataset.pct) updatePercentileCell(td); });
     } else {
       tr.classList.remove('pctl-row');
     }
   });
 
   populateRowSelect();
+  updateBubUI();
   scheduleScaleUpdate();
 }
 
@@ -2070,6 +2116,7 @@ document.querySelectorAll('#headerRow td[class^="col-c"]').forEach(td=>{
 });
 loadDefaultRows();
 populateRowSelect();
+updateWM();
 if(!EMBED) loadAutosave();
 
 // Card sent from the Vicky+ leaderboards / player pages (statcard.html#vp=...).

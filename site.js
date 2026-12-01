@@ -5,10 +5,10 @@
     {t:'Home',h:'index.html'},
     {t:'Blog',h:'blog.html'},
     {t:'Stat Card Builder',h:'statcard.html'},
-    {t:'Leaderboards',k:[['Vicky+ Pitchers','vickyplus.html'],['Position Players','hitters.html']]},
+    {t:'Leaderboards',k:[['Vicky+ Pitchers','vickyplus.html'],['Position Players','hitters.html'],['Defense','defense.html']]},
     {t:'Calculators',k:[['wOBA','woba.html'],['wRC+','wrc-plus.html'],['FIP','fip.html'],['FIP-','fip-minus.html'],['Passer Rating','passer-rating.html'],['NBA Shooting','nba-shooting.html'],['Trade Value','trade-values.html'],['WAR Editor','war.html']]}
   ];
-  var css='.sitenav{position:sticky;top:0;z-index:9000;margin-top:5px;background:var(--blue-dark,#27646B);font-family:"Segoe UI",Arial,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.15)}'+
+  var css='.sitenav{position:sticky;top:0;z-index:9000;margin-top:5px;background:var(--blue-dark,#27646B);font-family:var(--head,Times New Roman,Times,serif);box-shadow:0 1px 0 rgba(0,0,0,.15)}'+
   '.sitenav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;padding:0 12px;position:relative}'+
   '.sitenav .brand{color:#fff;font-weight:800;letter-spacing:-.3px;font-size:17px;text-decoration:none;padding:12px 14px 12px 4px}'+
   '.sitenav ul{list-style:none;display:flex;margin:0;padding:0}'+
@@ -37,7 +37,7 @@
   h+='</ul></div>';
   var nav=document.createElement('nav');nav.className='sitenav';nav.innerHTML=h;
   function mount(){var cs=getComputedStyle(document.body),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0;
-    nav.style.marginLeft=-pl+'px';nav.style.marginRight=-pr+'px';nav.style.top='0';if(pt)nav.style.marginTop=(5-pt)+'px';nav.style.marginBottom='12px';
+    nav.style.marginLeft=-pl+'px';nav.style.marginRight=-pr+'px';nav.style.top=(5-pt)+'px';if(pt)nav.style.marginTop=(5-pt)+'px';nav.style.marginBottom='12px';
     document.body.insertBefore(nav,document.body.firstChild);
     nav.querySelector('.burger').onclick=function(){nav.classList.toggle('open')};
     [].forEach.call(nav.querySelectorAll('[data-dd]'),function(a){a.onclick=function(e){e.preventDefault();a.parentNode.classList.toggle('open')}});}
