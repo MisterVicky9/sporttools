@@ -68,7 +68,7 @@
     var idCol = 'PlayerId' in idx ? 'PlayerId' : ('MLBAMID' in idx ? 'MLBAMID' : null);
     CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
     RECS=data.rows.map(function(raw){
-      var r={raw:raw, Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0,
+      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0,
              id: idCol? raw[idx[idCol]] : raw[idx.Name], Pos: 'Pos' in idx ? raw[idx.Pos] : ''};
       r.SeasonLabel=String(r.Season); r.teams={}; r.teams[r.Team]=1; return r;
     });
@@ -90,7 +90,7 @@
     var teams={}; group.forEach(function(g){ for(var t in g.teams) teams[t]=1; });
     var pas=group.reduce(function(a,g){return a+g.PA;},0);
     var from=group[0].Season, to=last.Season;
-    var r={raw:raw, Name:teamName||last.Name, Season:to, Team:teamName||(Object.keys(teams).length>1?'- - -':last.Team), PA:pas, id:teamName||last.id, Pos:last.Pos,
+    var r={raw:raw, Name:teamName||last.Name, Season:to, Team:teamName||(Object.keys(teams).length>1?'- - -':last.Team), PA:pas, id:teamName||last.id, mlbam:teamName?null:last.mlbam, Pos:last.Pos,
            SeasonLabel: from===to? String(to) : from+'–'+to};
     r.teams=teams; r.grp=group; if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
     if(teamName){ r.players=Object.keys(group.reduce(function(m,g){ m[g.id]=1; return m; },{})).length;

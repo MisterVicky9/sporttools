@@ -51,7 +51,7 @@ var VP = (function(){
   }
   function makeRec(ctx,row){
     var idx=ctx.idx, ip=row[idx['IP']], ipt=ipToThirds(ip);
-    var r={raw:row, Season:row[idx['Season']], SeasonLabel:String(row[idx['Season']]), Name:row[idx['Name']]||'',
+    var r={raw:row, mlbam:('MLBAMID' in idx)?row[idx['MLBAMID']]:null, Season:row[idx['Season']], SeasonLabel:String(row[idx['Season']]), Name:row[idx['Name']]||'',
            Team:('Team' in idx)?(row[idx['Team']]||''):'', IP:ip, IPt:ipt, n:1,
            id: ctx.idCol? String(row[idx[ctx.idCol]]) : (row[idx['Name']]||''), role:roleOf(ctx,row,ipt), f:{}};
     FEATS.forEach(function(f){ r.f[f.key]= (f.key in idx)? row[idx[f.key]] : null; });
@@ -61,7 +61,7 @@ var VP = (function(){
   // ---------- aggregation ----------
   // Merge several rows of the same kind (stints, seasons, a whole team) into one row.
   function aggregate(group, ctx){
-    var n=group.length; if(n===1){ var g=group[0]; return {raw:g.raw, Season:g.Season, SeasonLabel:g.SeasonLabel, Name:g.Name, Team:g.Team, IP:g.IP, IPt:g.IPt, n:1, id:g.id, role:g.role, f:g.f, V:g.V, VE:g.VE, Cz:g.Cz, inc:g.inc, rows:group}; }
+    var n=group.length; if(n===1){ var g=group[0]; return {raw:g.raw, Season:g.Season, SeasonLabel:g.SeasonLabel, Name:g.Name, Team:g.Team, IP:g.IP, IPt:g.IPt, n:1, id:g.id, mlbam:g.mlbam, role:g.role, f:g.f, V:g.V, VE:g.VE, Cz:g.Cz, inc:g.inc, rows:group}; }
     var cols=ctx.columns, out=new Array(cols.length), W=0, i, j;
     group.forEach(function(r){ W+=r.IPt; });
     for(i=0;i<cols.length;i++){
@@ -74,7 +74,7 @@ var VP = (function(){
       out[i]=v;
     }
     var seasons=group.map(function(r){return r.Season;}), lo=Math.min.apply(null,seasons), hi=Math.max.apply(null,seasons);
-    var r={raw:out, Season:hi, SeasonLabel: lo===hi? String(hi) : lo+'-'+hi, Name:group[0].Name, n:n, rows:group,
+    var r={raw:out, mlbam:group.every(function(g){return g.mlbam===group[0].mlbam;})?group[0].mlbam:null, Season:hi, SeasonLabel: lo===hi? String(hi) : lo+'-'+hi, Name:group[0].Name, n:n, rows:group,
            id:group[0].id, IPt:W, f:{}};
     r.IP=out[ctx.idx['IP']];
     var teams={}; group.forEach(function(g){ teams[g.Team]=1; });

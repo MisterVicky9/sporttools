@@ -52,7 +52,7 @@
     var idCol='PlayerId' in idx?'PlayerId':('MLBAMID' in idx?'MLBAMID':null);
     CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
     RECS=data.rows.map(function(raw){
-      var r={raw:raw, Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
+      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
       r.SeasonLabel=String(r.Season); return r;
     });
   }
@@ -70,7 +70,7 @@
     });
     var teams={}; group.forEach(function(g){ teams[g.Team]=1; });
     var from=group[0].Season, to=lastR.Season, multi=Object.keys(teams).length>1;
-    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, SeasonLabel:from===to?String(to):from+'–'+to};
+    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, mlbam:lastR.mlbam, SeasonLabel:from===to?String(to):from+'–'+to};
     if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
     return r;
   }

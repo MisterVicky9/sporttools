@@ -10,8 +10,8 @@ var BUB = (function(){
   var SPEC={
     hit:{ hi:L('H-Swing%|HR|R|RBI|SB|Barrels|HardHit|BB%|ISO|BABIP|AVG|OBP|SLG|wOBA|xwOBA|xBA|xSLG|wRC+|BsR|Off|Bat|Def|WAR|dWAR|EV|EV90|EV90+|maxEV|Barrel%|HardHit%|Hard%|BatSpd|FastSw%|SqUpCon%|SqUpSw%|BlastCon%|BlastSw%|IdealAtkAng%|Contact% (sc)|Z-Contact%|O-Contact%|Z-Contact% (mlb)|O-Contact% (mlb)|Vicky H+|V wOBA|HR+|AVG+|OBP+|SLG+|ISO+|BABIP+|BB%+|xwOBA+|EV+|Barrel%+|HardHit%+|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP'),
           lo:L('K%|K%+|IFFB%+|Soft%|IFFB%|O-Swing% (mlb)|C-Swing%|W-Swing%|E|FE|TE|PB|WP (C)') },
-    pit:{ hi:L('K%|K/9|K-BB%|K%+|Stuff+|Location+|Pitching+|vFA (pi)|WAR|O-Swing%|SwStr%|CSW%|CStr%|F-Strike%|Vicky P+|LOB%'),
-          lo:L('ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|BB%|BB/9|HR/9|HR/FB|HR|BABIP|EV|EV90|maxEV|Barrel%|HardHit%|BB%+|O-Contact%|Z-Contact%|Contact%|V ERA') },
+    pit:{ hi:L('vWAR|K%|K/9|K-BB%|K%+|Stuff+|Location+|Pitching+|vFA (pi)|WAR|O-Swing%|SwStr%|CSW%|CStr%|F-Strike%|Vicky P+|LOB%'),
+          lo:L('RA9|Adj RA9|Adj RA9-|ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|BB%|BB/9|HR/9|HR/FB|HR|BABIP|EV|EV90|maxEV|Barrel%|HardHit%|BB%+|O-Contact%|Z-Contact%|Contact%|V ERA') },
     def:{ hi:L('Def|dWAR|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP|Fld|WAR'), lo:L('E|FE|TE|PB|WP (C)') }
   };
   // park-adjusted counterpart columns that already exist in the data

@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="vickyplus.css">
 <link rel="stylesheet" href="theme.css">
 <script src="site.js"></script>
+<script src="headshots.js"></script>
 </head>
 <body>
 <div class="page-nav"><a href="hitters.html">← Leaderboards</a></div>
-<h2 class="pagetitle" id="pname">Player</h2>
-<div class="meta" id="pmeta"></div>
+<div class="phead"><span id="phs"></span><div><h2 class="pagetitle" id="pname">Player</h2>
+<div class="meta" id="pmeta"></div></div></div>
 
 <div class="card">
   <div class="panel">
@@ -54,7 +55,7 @@
     var idCol='PlayerId' in idx?'PlayerId':('MLBAMID' in idx?'MLBAMID':null);
     CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
     RECS=data.rows.map(function(raw){
-      var r={raw:raw, Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
+      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
       r.SeasonLabel=String(r.Season); return r;
     });
   }
@@ -72,7 +73,7 @@
     });
     var teams={}; group.forEach(function(g){ teams[g.Team]=1; });
     var from=group[0].Season, to=lastR.Season, multi=Object.keys(teams).length>1;
-    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, SeasonLabel:from===to?String(to):from+'–'+to};
+    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, mlbam:lastR.mlbam, SeasonLabel:from===to?String(to):from+'–'+to};
     if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
     return r;
   }
@@ -159,7 +160,7 @@
     var seasons=mine.map(function(r){return r.Season;}), lo=Math.min.apply(null,seasons), hi=Math.max.apply(null,seasons);
     last=mine.filter(function(r){return r.Season===hi;}).sort(function(a,b){return b.PA-a.PA;})[0];
     var career=combine(mine), cm=val(career,METRIC);
-    $('pname').textContent=mine[0].Name; document.title=mine[0].Name+' – Position Players';
+    $('pname').textContent=mine[0].Name; $('phs').replaceWith(HS.el(mine[0].Name,mine[0].raw[CTX.idx.MLBAMID]));  document.title=mine[0].Name+' – Position Players';
     $('pmeta').textContent=(last.Team?last.Team+' · ':'')+(lo===hi?lo:lo+'–'+hi)+' · '+Math.round(career.PA)+' PA in the data'+(cm!=null?' · career '+METRIC+' '+(METRIC==='WAR'?cm.toFixed(1):Math.round(cm)):'');
     VPUI.selectTools(function(){ sel=tableRows.slice(); updCard(); },function(){ sel=[]; updCard(); });
     $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });

@@ -8,6 +8,7 @@ var LOADOUTS={
     'Breakout/Regression':['Team','IP','ERA','xERA','FIP','xFIP','Stuff+','Pitching+'],
     'Results':['Team','G','GS','IP','W','L','SV','ERA','FIP','xFIP','SIERA','ERA-','FIP-','WAR'],
     'Statcast':['Team','IP','xERA','EV','EV90','maxEV','Barrel%','HardHit%','vFA (pi)','Stuff+','Location+','Pitching+'],
+    'Defense Adj':['Team','IP','GB%','FB%','IFFB%','IF Runs','OF Runs','Catch Runs','RA9','RA9def','Adj RA9','Adj RA9-','vWAR'],
     'Park/Era Adj':['Team','IP','ERA-','FIP-','xFIP-','K%+','BB%+','Stuff+','Location+','Pitching+','Vicky P+'],
     'Advanced':['Team','IP','K-BB%','CSW%','SwStr%','Z-Contact%','O-Swing%','GB%','Stuff+','Location+','Pitching+','xERA','SIERA','FIP-']
   },

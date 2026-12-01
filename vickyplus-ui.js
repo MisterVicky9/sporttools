@@ -123,16 +123,44 @@ var VPUI = (function(){
     var names={};
     (extra||[]).forEach(function(e){ names[e.name]={get:e.get,pct:!!e.pct}; });
     ctx.columns.forEach(function(c){ if(c.type==='num' && c.kind!=='aux' && c.name!=='Season' && !(c.name in names)) names[c.name]={get:dataCol(ctx,c.name).get,pct:c.fmt==='pct'}; });
-    host.innerHTML='<label class="l">Minimum value:</label><span class="sfl"></span><button type="button" class="btn secondary sfadd">+ Add</button><datalist id="sfNames">'+Object.keys(names).map(function(n){ return '<option value="'+esc(n)+'">'; }).join('')+'</datalist>';
+    host.innerHTML='<label class="l">Stat filter:</label><span class="sfl"></span><button type="button" class="btn secondary sfadd">+ Add</button><div class="sfsug" role="listbox" hidden></div>';
     var box=host.querySelector('.sfl');
     function add(){
       var s=document.createElement('span'); s.className='sfrow';
-      s.innerHTML='<input class="sfn" list="sfNames" placeholder="Stat" aria-label="Stat"> &ge; <input class="sfv" type="number" step="any" placeholder="min" aria-label="Minimum value"><button type="button" class="sfx" aria-label="Remove filter">&times;</button>';
+      s.innerHTML='<input class="sfn" autocomplete="off" placeholder="Stat" aria-label="Stat"> <select class="sfo" aria-label="Comparison"><option value="ge">&ge;</option><option value="gt">&gt;</option><option value="le">&le;</option><option value="lt">&lt;</option></select> <input class="sfv" type="number" step="any" placeholder="value" aria-label="Value"><button type="button" class="sfx" aria-label="Remove filter">&times;</button>';
       box.appendChild(s);
     }
     add();
+    // autosuggest: names starting with the text first, then names containing it, then names whose letters appear in order
+    var sug=host.querySelector('.sfsug'), list=Object.keys(names), cur=null, act=-1;
+    var squash=function(t){ return t.toLowerCase().replace(/[^a-z0-9+%]/g,''); };
+    function matches(q){
+      q=squash(q); if(!q) return list.slice(0,40);
+      var a=[],b=[],c=[];
+      list.forEach(function(n){ var k=squash(n); if(k.indexOf(q)===0) a.push(n); else if(k.indexOf(q)>0) b.push(n); else { var p=0; for(var i=0;i<k.length&&p<q.length;i++) if(k[i]===q[p]) p++; if(p===q.length) c.push(n); } });
+      return a.concat(b,c).slice(0,40);
+    }
+    function show(inp){
+      cur=inp; var m=matches(inp.value);
+      if(!m.length || (m.length===1 && m[0]===inp.value)){ sug.hidden=true; return; }
+      act=-1; sug.innerHTML=m.map(function(n){ return '<div role="option" data-n="'+esc(n)+'">'+esc(n)+'</div>'; }).join('');
+      var r=inp.getBoundingClientRect(); sug.style.left=r.left+'px'; sug.style.top=r.bottom+'px'; sug.style.minWidth=r.width+'px'; sug.hidden=false;
+    }
+    function pick(n){ cur.value=n; sug.hidden=true; cur.dispatchEvent(new Event('input',{bubbles:true})); cur.parentNode.querySelector('.sfv').focus(); }
+    function mark(){ [].forEach.call(sug.children,function(d,i){ d.classList.toggle('on',i===act); if(i===act) d.scrollIntoView({block:'nearest'}); }); }
+    host.addEventListener('focusin',function(e){ if(e.target.classList.contains('sfn')) show(e.target); });
+    host.addEventListener('focusout',function(e){ if(e.target.classList.contains('sfn')) setTimeout(function(){ if(document.activeElement!==cur) sug.hidden=true; },120); });
+    host.addEventListener('keydown',function(e){
+      if(!e.target.classList.contains('sfn')) return;
+      if(sug.hidden){ if(e.key==='ArrowDown') show(e.target); return; }
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); act=(act+(e.key==='ArrowDown'?1:-1)+sug.children.length)%sug.children.length; mark(); }
+      else if(e.key==='Enter'||e.key==='Tab'){ var d=sug.children[act<0&&e.key==='Enter'?0:act]; if(d){ e.preventDefault(); pick(d.dataset.n); } }
+      else if(e.key==='Escape') sug.hidden=true;
+    });
+    sug.addEventListener('mousedown',function(e){ var d=e.target.closest('[data-n]'); if(d){ e.preventDefault(); pick(d.dataset.n); } });
+    window.addEventListener('scroll',function(){ sug.hidden=true; },true);
     host.addEventListener('input',function(e){
-      if(e.target.classList.contains('sfn')){ var n=names[e.target.value]; e.target.nextElementSibling.placeholder=n&&n.pct?'min (%)':'min'; }
+      if(e.target.classList.contains('sfn')){ var n=names[e.target.value]; e.target.parentNode.querySelector('.sfv').placeholder=n&&n.pct?'value (%)':'value'; if(e.isTrusted) show(e.target); }
       onChange();
     });
     host.addEventListener('click',function(e){
@@ -140,9 +168,9 @@ var VPUI = (function(){
       else if(e.target.classList.contains('sfx')){ var r=e.target.parentNode; if(box.children.length>1) r.remove(); else r.querySelectorAll('input').forEach(function(i){ i.value=''; }); onChange(); }
     });
     this.apply=function(rows){
-      var fs=[].map.call(box.querySelectorAll('.sfrow'),function(s){ var n=names[s.querySelector('.sfn').value], v=parseFloat(s.querySelector('.sfv').value); return n&&!isNaN(v)? {n:n,v:v} : null; }).filter(Boolean);
+      var fs=[].map.call(box.querySelectorAll('.sfrow'),function(s){ var n=names[s.querySelector('.sfn').value], v=parseFloat(s.querySelector('.sfv').value); return n&&!isNaN(v)? {n:n,v:v,o:s.querySelector('.sfo').value} : null; }).filter(Boolean);
       if(!fs.length) return rows;
-      return rows.filter(function(r){ return fs.every(function(f){ var x=f.n.get(r); return x!=null && x!=='' && !isNaN(x) && (f.n.pct? x*100 : x)>=f.v; }); });
+      return rows.filter(function(r){ return fs.every(function(f){ var x=f.n.get(r); if(x==null || x==='' || isNaN(x)) return false; var y=f.n.pct? x*100 : x; return f.o==='gt'? y>f.v : f.o==='le'? y<=f.v : f.o==='lt'? y<f.v : y>=f.v; }); });
     };
   }
   // Qualified: 3.1 PA per team game (502 in 162), or 161.1 IP in 162 games (a game's worth of innings minus 2/3), summed over the seasons in the row. 2020 had 60 games.
@@ -194,7 +222,7 @@ var VPUI = (function(){
     }
     addSeason();
     return {version:1, note:note, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
-      columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:cardColor(i), photo:null}; }), rows:rows};
+      columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:cardColor(i), photo:null, hs:(k.row&&k.row.mlbam!=null&&isFinite(k.row.mlbam))?String(Math.round(k.row.mlbam)):''}; }), rows:rows};
   }
   function launchCard(state){
     var b=btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
