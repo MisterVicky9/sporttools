@@ -192,7 +192,15 @@
     background:#c0392b; color:#fff; border:none; border-radius:50%;
     width:22px; height:22px; font-size:12px; cursor:pointer; line-height:1;
   }
-  .row-ctrl-col{ width:34px; }
+  .row-ctrl-col{ width:92px; }
+  .mv{ background:#555; color:#fff; border:none; border-radius:4px; min-width:22px; height:22px; font-size:13px; line-height:1; cursor:pointer; padding:0 4px; }
+  .mv:hover{ background:#111; }
+  .mv.grip{ cursor:grab; touch-action:none; }
+  .row-ctrl-col .mvbox{ display:flex; gap:3px; align-items:center; margin-bottom:3px; }
+  .dragging-col{ opacity:.55; }
+  tr.dragging-row td{ opacity:.55; }
+  .col-c-target{ outline:2px dashed #888; outline-offset:-2px; }
+
   .no-export{ }
   #photoInput{ display:none; }
 
@@ -388,7 +396,7 @@
     </div>
 
     <label style="display:block;margin-top:20px;"><input type="checkbox" id="hsOn" onchange="setHeadshots()"> Show player headshots</label>
-    <div class="hint" id="hsHint" style="display:none;">Add a headshots.json made with make_headshots.py to use this.</div>
+    <div class="hint" id="hsHint" style="display:none;">Upload a headshots.json made with make_headshots.py to use this.</div>
 
     <details style="margin-top:20px;"><summary style="cursor:pointer;font-weight:700;">Advanced</summary>
       <label style="display:block;margin-top:8px;"><input type="checkbox" id="wmOn" checked onchange="updateWM()"> Show watermark</label>
@@ -824,13 +832,15 @@ function buildRow(cells){
   labelTd.contentEditable = 'true';
   labelTd.textContent = cells[0];
   tr.appendChild(labelTd);
-  for(let i=1;i<=colCount;i++){
+  const order = Array.from(document.querySelectorAll('#headerRow td[class^="col-c"]')).map(h=>(h.className.match(/col-c(\d+)/)||[])[1]).filter(Boolean);
+  if(!order.length) for(let i=1;i<=colCount;i++) order.push(String(i));
+  order.forEach((n,pos)=>{
     const td = document.createElement('td');
-    td.className = 'col-c'+i;
+    td.className = 'col-c'+n;
     td.contentEditable = 'true';
-    td.textContent = cells[i] !== undefined ? cells[i] : '0';
+    td.textContent = cells[pos+1] !== undefined ? cells[pos+1] : '0';
     tr.appendChild(td);
-  }
+  });
   const ctrlTd = document.createElement('td');
   ctrlTd.className = 'row-ctrl-col no-export';
   const btn = document.createElement('button');
@@ -2200,6 +2210,82 @@ if(!EMBED) loadAutosave();
     setTimeout(()=>{ scheduleScaleUpdate(); report(); }, 400);
     window.addEventListener('resize', ()=>setTimeout(report, 100));
   }).catch(()=>{});
+})();
+
+// ---- Move columns and rows: arrow buttons plus a grip you can drag (mouse or touch) ----
+function colCls(td){ const m = td.className.match(/col-c\d+/); return m ? m[0] : null; }
+function headCells(){ return Array.from(document.querySelectorAll('#headerRow td[class^="col-c"]')); }
+function moveColumn(cls, refCls, after){
+  if(!cls || !refCls || cls===refCls) return;
+  const rows = [document.getElementById('headerRow'), ...document.querySelectorAll('#statBody tr')];
+  rows.forEach(r=>{
+    const el = r.querySelector('.'+cls), ref = r.querySelector('.'+refCls);
+    if(el && ref) r.insertBefore(el, after ? ref.nextSibling : ref);
+  });
+  scheduleAutosave(); scheduleScaleUpdate();
+}
+function stepColumn(td, dir){
+  const cs = headCells(), i = cs.indexOf(td), j = i + dir;
+  if(i<0 || j<0 || j>=cs.length) return;
+  moveColumn(colCls(td), colCls(cs[j]), dir>0);
+}
+function moveRow(tr, ref, after){
+  if(!ref || tr===ref) return;
+  ref.parentNode.insertBefore(tr, after ? ref.nextSibling : ref);
+  populateRowSelect(); scheduleAutosave(); scheduleScaleUpdate();
+}
+function stepRow(tr, dir){
+  const sib = dir<0 ? tr.previousElementSibling : tr.nextElementSibling;
+  if(sib) moveRow(tr, sib, dir>0);
+}
+function gripDrag(grip, getItems, getPos, onOver){
+  grip.addEventListener('pointerdown', e=>{
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const mv = ev=>{
+      const items = getItems(); const p = getPos(ev);
+      const hit = items.find(x=>{ const r = x.el.getBoundingClientRect(); return p>=r.lo && p<=r.hi; });
+      if(hit) onOver(hit.item);
+    };
+    const up = ev=>{ grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); onOver(null, true); };
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+}
+function mkBtn(txt, title, cls){ const b = document.createElement('button'); b.type='button'; b.className='mv'+(cls?' '+cls:''); b.textContent=txt; b.title=title; return b; }
+function decorateMovers(){
+  headCells().forEach(td=>{
+    const ctl = td.querySelector('.col-controls'); if(!ctl || ctl.querySelector('.mvbox')) return;
+    const box = document.createElement('span'); box.className='mvbox'; box.style.cssText='display:inline-flex;gap:3px';
+    const l = mkBtn('◀','Move column left'), r = mkBtn('▶','Move column right'), g = mkBtn('☰','Drag to move this column','grip');
+    l.onclick = ()=>stepColumn(td,-1); r.onclick = ()=>stepColumn(td,1);
+    box.append(l, g, r); ctl.insertBefore(box, ctl.firstChild);
+    gripDrag(g, ()=>headCells().map(x=>{ const rc = x.getBoundingClientRect(); return {item:x, el:{getBoundingClientRect:()=>({lo:rc.left, hi:rc.right})}}; }),
+      ev=>ev.clientX, (hit,end)=>{
+        if(end){ td.classList.remove('dragging-col'); return; }
+        td.classList.add('dragging-col');
+        if(hit && hit!==td){ const cs = headCells(); moveColumn(colCls(td), colCls(hit), cs.indexOf(td) < cs.indexOf(hit)); }
+      });
+  });
+  document.querySelectorAll('#statBody tr').forEach(tr=>{
+    const ctl = tr.querySelector('.row-ctrl-col'); if(!ctl || ctl.querySelector('.mvbox')) return;
+    const box = document.createElement('div'); box.className='mvbox';
+    const u = mkBtn('▲','Move row up'), d = mkBtn('▼','Move row down'), g = mkBtn('☰','Drag to move this row','grip');
+    u.onclick = ()=>stepRow(tr,-1); d.onclick = ()=>stepRow(tr,1);
+    box.append(u, g, d); ctl.insertBefore(box, ctl.firstChild);
+    gripDrag(g, ()=>Array.from(document.querySelectorAll('#statBody tr')).map(x=>{ const rc = x.getBoundingClientRect(); return {item:x, el:{getBoundingClientRect:()=>({lo:rc.top, hi:rc.bottom})}}; }),
+      ev=>ev.clientY, (hit,end)=>{
+        if(end){ tr.classList.remove('dragging-row'); return; }
+        tr.classList.add('dragging-row');
+        if(hit && hit!==tr){ const rs = Array.from(document.querySelectorAll('#statBody tr')); moveRow(tr, hit, rs.indexOf(tr) < rs.indexOf(hit)); }
+      });
+  });
+}
+(function(){
+  let busy = false;
+  const run = ()=>{ if(busy) return; busy = true; try{ decorateMovers(); }finally{ busy = false; } };
+  const mo = new MutationObserver(run);
+  mo.observe(document.getElementById('headerRow'), {childList:true});
+  mo.observe(document.getElementById('statBody'), {childList:true});
+  run();
 })();
 scheduleScaleUpdate();
 </script>

@@ -175,7 +175,7 @@
     var col=cols.filter(function(c){return c.k===sortKey;})[0];
     if(!col){ sortKey=(cols.some(function(c){return c.k==='c:Def';})?'c:Def':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':(cols.some(function(c){return c.k==='c:Vicky H+';})?'c:Vicky H+':'Name'))); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
     var list=VPUI.sortRows(SF?SF.apply(rowsFor(o)):rowsFor(o),col,sortDir); cols=cols.filter(function(c){ return DEF_OPT.indexOf(c.k.replace('c:',''))<0 || list.some(function(r){ return c.get(r)!=null; }); }); shownRows=list; var top=list.slice(0,limit);
-    VPUI.drawTable({el:$('tbl'),cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
+    VPUI.drawTable({el:$('tbl'),reorder:function(a,b){PK.move(a,b);},canMove:function(k){return PK.chosen.indexOf(String(k).replace(/^c:/,''))>=0;},cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
       check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},
       onSort:function(k){ var c=cols.filter(function(x){return x.k===k;})[0];
         if(sortKey===k) sortDir=sortDir==='asc'?'desc':'asc'; else { sortKey=k; sortDir=c.txt?'asc':'desc'; } render(); }});

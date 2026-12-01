@@ -4,11 +4,15 @@ New seasons get vFA (sc) in vFA (pi) and gmLI stays blank. K%+ and BB%+ for new 
 Usage: python tools/add_pitcher_seasons.py fangraphs_pitching.csv [vickyplus-data.json]"""
 import json, sys, os, math, pandas as pd
 p = sys.argv[2] if len(sys.argv) > 2 else 'vickyplus-data.json'
-d = json.load(open(p)); cols = [c['name'] for c in d['columns']]
+d = json.load(open(p))
+for c in d['columns']:
+    if c['name'] == 'WAR': c['name'] = 'fWAR'   # FanGraphs WAR, to sit beside vWAR
+cols = [c['name'] for c in d['columns']]
 g = pd.read_csv(sys.argv[1], encoding='utf-8-sig', low_memory=False)
 g = g.loc[:, ~g.columns.duplicated()].drop_duplicates(['Season', 'PlayerId', 'Team'])
 key = lambda s, i, t: (int(s), int(float(i)), t)
 old = {key(r[cols.index('Season')], r[cols.index('PlayerId')], r[cols.index('Team')]): r for r in d['rows']}
+SRC = {'fWAR': 'WAR'}
 keep = {'vFA (pi)': 'vFA (sc)', 'gmLI': None, 'K%+': None, 'BB%+': None}
 clean = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else (int(v) if hasattr(v, 'item') and float(v).is_integer() and not isinstance(v, float) else (v.item() if hasattr(v, 'item') else v))
 lg = g.groupby('Season')[['SO', 'BB', 'TBF']].sum()
@@ -25,7 +29,7 @@ for rec in g.to_dict('records'):
         if c in keep:
             v = o[cols.index(c)] if o else (rec.get(keep[c]) if keep[c] else (plus(rec, c[:-1], 'SO' if c[0] == 'K' else 'BB') if c != 'gmLI' and pd.notna(rec.get(c[:-1])) else None))
         else:
-            v = rec.get(c)
+            v = rec.get(SRC.get(c, c))
         out.append(clean(v))
     rows.append(out + [clean(rec.get(c)) for c in EXTRA])
 rows += [r + [None] * len(EXTRA) for k, r in old.items() if k not in seen]

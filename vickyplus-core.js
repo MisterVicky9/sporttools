@@ -175,7 +175,7 @@ var VP = (function(){
     }
   }
   function defaultCols(ctx){
-    var want=['Team','IP','ERA','WAR'].concat(ctx.feats.map(function(f){return f.key;}));
+    var want=['Team','IP','ERA','fWAR'].concat(ctx.feats.map(function(f){return f.key;}));
     return want.filter(function(n){ return n in ctx.meta; });
   }
   function fetchData(url){

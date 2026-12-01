@@ -32,7 +32,7 @@
       <label class="chk" id="splitSeasonsBox"><input type="checkbox" id="splitSeasons" checked> Split Seasons</label>
     </div>
     <div class="row">
-      <label class="l" for="cand">Candidates:</label><select id="cand"><option value="all">All</option><option value="up">Bounce-back (ERA above V ERA)</option><option value="down">Regression (ERA below V ERA)</option></select>
+      <label class="l" for="cand">Candidates:</label><select id="cand"><option value="all">All</option><option value="up">Bounce-back (ERA above vpERA)</option><option value="down">Regression (ERA below vpERA)</option></select>
       <label class="l" for="gap">Gap of at least:</label><input type="number" id="gap" value="0.50" min="0" step="0.1" aria-label="Minimum gap">
       <label class="chk"><input type="checkbox" id="qual"> Qualified</label>
       <label class="l" for="minIP" id="ipLabel">IP (min to max):</label><input type="number" id="minIP" value="20" min="0" step="5" aria-label="Minimum IP"> to <input type="number" id="maxIP" min="0" step="5" placeholder="no max" aria-label="Maximum IP">
@@ -83,8 +83,8 @@
     if(o.from!==o.to) c.push({k:'Season',label:'Season',get:function(r){return r.Season;},fmt:function(v,r){return r.SeasonLabel;}});
     var d0=function(v){ return v==null?'':String(Math.round(v)); };
     c.push({k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,get:function(r){return r.V;},fmt:d0});
-    if(CTX.hasERA) c.push({k:'VE',label:'V ERA',mark:function(r){return r.inc;},bold:true,lowBest:true,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}});
-    if(CTX.hasERA) c.push({k:'VG',label:'ERA - V ERA',bold:true,get:gapOf,fmt:function(v){ return v==null?'':(v>0?'+':'')+v.toFixed(2); }});
+    if(CTX.hasERA) c.push({k:'VE',label:'vpERA',mark:function(r){return r.inc;},bold:true,lowBest:true,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}});
+    if(CTX.hasERA) c.push({k:'VG',label:'ERA - vpERA',bold:true,get:gapOf,fmt:function(v){ return v==null?'':(v>0?'+':'')+v.toFixed(2); }});
     return c.concat(PK.cols(mode==='team'?'Team':null));
   }
   function rowsFor(o){ var l=VP.view(SC,o); if(o.qual && o.mode!=='team') l=l.filter(function(r){ return r.IPt>=VPUI.qualNeed((r.rows||[r]).map(function(x){return x.Season;}).filter(function(v,i,a){return a.indexOf(v)===i;}),'ip'); }); return o.cand==='all'? l : l.filter(function(r){ var g=gapOf(r); return g!=null && (o.cand==='up'? g>=o.gap : -g>=o.gap); }); }
@@ -117,7 +117,7 @@
     var col=cols.filter(function(c){return c.k===sortKey;})[0];
     if(!col){ sortKey='V'; sortDir='desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
     var list=VPUI.sortRows(SF?SF.apply(rowsFor(o)):rowsFor(o),col,sortDir); shownRows=list; var top=list.slice(0,limit);
-    VPUI.drawTable({el:$('tbl'), cols:cols, rows:top, sortKey:sortKey, sortDir:sortDir, rank:true, check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}}, onSort:function(k){
+    VPUI.drawTable({el:$('tbl'), reorder:function(a,b){PK.move(a,b);},canMove:function(k){return PK.chosen.indexOf(String(k).replace(/^c:/,''))>=0;},cols:cols, rows:top, sortKey:sortKey, sortDir:sortDir, rank:true, check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}}, onSort:function(k){
       var c=cols.filter(function(x){return x.k===k;})[0];
       if(sortKey===k) sortDir=sortDir==='asc'?'desc':'asc'; else { sortKey=k; sortDir=(c.txt||c.lowBest)?'asc':'desc'; }
       render();
@@ -132,7 +132,7 @@
   VP.fetchData('vickyplus-data.json').then(function(data){
     CTX=VP.load(data); SC=VP.score(CTX);
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    SF=new VPUI.StatFilter(CTX,$('sfRow'),function(){ limit=250; render(); },[{name:'Vicky P+',get:function(r){return r.V;}},{name:'V ERA',get:function(r){return r.VE;}},{name:'ERA - V ERA',get:gapOf}]);
+    SF=new VPUI.StatFilter(CTX,$('sfRow'),function(){ limit=250; render(); },[{name:'Vicky P+',get:function(r){return r.V;}},{name:'vpERA',get:function(r){return r.VE;}},{name:'ERA - vpERA',get:gapOf}]);
     PK=new VPUI.Picker(CTX,render,{key:'vp_cols_pit_v4', loadouts:LOADOUTS.pitchers, defaults:function(c){ return LOADOUTS.pitchers.Default.filter(function(n){ return n in c.meta; }); }});
     var ys=SC.seasons.slice().reverse(), opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
     $('team').innerHTML='<option value="all">All Teams</option>'+SC.teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');

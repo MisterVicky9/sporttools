@@ -62,13 +62,13 @@
       {k:'Season',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},
       {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career||r._tm?'':r.Team;}},
       {k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},
-      {k:'VE',label:'V ERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}
+      {k:'VE',label:'vpERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     cols[0].k='Name';  // sticky first column
-    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
+    VPUI.drawTable({el:$('tbl'),reorder:function(a,b){PK.move(a,b);},canMove:function(k){return PK.chosen.indexOf(String(k).replace(/^c:/,''))>=0;},cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
     VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, seasons:SC.seasons, def:'V',
       pop:function(s){ return SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; }); }, wt:function(r){ return r.IPt; },
-      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},get:function(r){return r.V;},fmt:function(v){return String(Math.round(v));}}].concat(CTX.hasERA?[{k:'VE',label:'V ERA',mark:function(r){return r.inc;},get:function(r){return r.VE;},fmt:function(v){return v.toFixed(2);}}]:[])});
+      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},get:function(r){return r.V;},fmt:function(v){return String(Math.round(v));}}].concat(CTX.hasERA?[{k:'VE',label:'vpERA',mark:function(r){return r.inc;},get:function(r){return r.VE;},fmt:function(v){return v.toFixed(2);}}]:[])});
     $('status').textContent=''; sel=sel.filter(function(r){ return rows.indexOf(r)>=0; }); updCard();
   }
 

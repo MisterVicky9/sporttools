@@ -91,7 +91,7 @@
       recs:function(id){ return RECS.filter(function(r){return r.id===id;}); },
       agg:function(g){ return VP.aggregate(g,CTX); }, pool:function(s){ return SP[s]||(SP[s]=SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; })); },
       seasons:function(r,id){ return (r._career? A.recs(id) : (r.rows||[r])).map(function(x){return x.Season;}); },
-      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},{k:'VE',label:'V ERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}]}
+      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},{k:'VE',label:'vpERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}]}
   };
   A=ADAPT[T];
   function build(e){
@@ -113,7 +113,7 @@
     cols=[{k:'Name',label:'Player',txt:true,sortable:false,get:function(r){return r.Name;}},{k:'Season',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},{k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}]
       .concat(A.extra).concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     if(!rows.length){ $('tbl').innerHTML=''; $('status').textContent='Search for a player, pick a season and add them. Add as many as you like.'; }
-    else { $('status').textContent=''; VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return sel.indexOf(r._e)>=0;}, off:function(){return false;}}}); }
+    else { $('status').textContent=''; VPUI.drawTable({el:$('tbl'),reorder:function(a,b){PK.move(a,b);},canMove:function(k){return PK.chosen.indexOf(String(k).replace(/^c:/,''))>=0;},cols:cols,rows:rows,rank:false,check:{on:function(r){return sel.indexOf(r._e)>=0;}, off:function(){return false;}}}); }
     sel=sel.filter(function(e){ return entries.indexOf(e)>=0; }); updCard(); sync();
   }
   function add(id,s){ if(entries.some(function(e){return e.id===id&&e.s===s;})) return; entries.push({id:id,s:s}); }

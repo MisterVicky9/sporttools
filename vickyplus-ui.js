@@ -11,7 +11,7 @@ var VPUI = (function(){
     var col={k:'c:'+name, label:name, txt:m.type==='text', get:function(r){ return r.raw[i]; }, fmt:VP.fmtFor(m)};
     // WAR links to the WAR editor when the page provides VPUI.warHref(row) (single-season position player rows only)
     if((name==='Vicky H+'||name==='V wOBA'||name==='V wOBA Gap') && '_vhInc' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhInc]>0; };
-    if(name==='WAR') col.html=function(r,s){ var h=VPUI.warHref&&VPUI.warHref(r); return h? '<a class="warlink" href="'+esc(h)+'" title="Open in WAR editor">'+esc(s)+'</a>' : esc(s); };
+    if(name==='WAR'||name==='fWAR') col.html=function(r,s){ var h=VPUI.warHref&&VPUI.warHref(r); return h? '<a class="warlink" href="'+esc(h)+'" title="Open in WAR editor">'+esc(s)+'</a>' : esc(s); };
     return col;
   }
   function sortRows(rows,col,dir){
@@ -27,7 +27,7 @@ var VPUI = (function(){
     var h='<thead><tr>'+(o.check?'<th class="nosort"></th>':'')+(o.rank?'<th class="nosort">#</th>':'');
     o.cols.forEach(function(c){
       var sortable=o.onSort && c.sortable!==false;
-      h+='<th class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.k===o.sortKey?'sorted ':'')+(sortable?'':'nosort')+'" data-k="'+esc(c.k)+'">'+lab(c.label)+(c.k===o.sortKey?(o.sortDir==='asc'?' ▲':' ▼'):'')+'</th>';
+      h+='<th class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.k===o.sortKey?'sorted ':'')+(sortable?'':'nosort')+'"'+(o.reorder&&(!o.canMove||o.canMove(c.k))?' draggable="true" title="Drag to move this column"':'')+' data-k="'+esc(c.k)+'">'+lab(c.label)+(c.k===o.sortKey?(o.sortDir==='asc'?' ▲':' ▼'):'')+'</th>';
     });
     h+='</tr></thead><tbody>';
     o.rows.forEach(function(r,i){
@@ -41,6 +41,16 @@ var VPUI = (function(){
       h+='</tr>';
     });
     o.el.innerHTML=h+'</tbody>';
+    if(o.reorder){
+      var drag=null;
+      [].forEach.call(o.el.querySelectorAll('th[draggable]'),function(th){
+        th.addEventListener('dragstart',function(e){ drag=th.getAttribute('data-k'); th.classList.add('dragging'); try{ e.dataTransfer.setData('text/plain',drag); e.dataTransfer.effectAllowed='move'; }catch(x){} });
+        th.addEventListener('dragend',function(){ th.classList.remove('dragging'); [].forEach.call(o.el.querySelectorAll('th.dragover'),function(x){ x.classList.remove('dragover'); }); });
+        th.addEventListener('dragover',function(e){ if(drag===null) return; e.preventDefault(); th.classList.add('dragover'); });
+        th.addEventListener('dragleave',function(){ th.classList.remove('dragover'); });
+        th.addEventListener('drop',function(e){ e.preventDefault(); var to=th.getAttribute('data-k'), f=drag; drag=null; if(f!==null&&f!==to) o.reorder(f,to); });
+      });
+    }
     if(o.onSort) o.el.querySelectorAll('th[data-k]:not(.nosort)').forEach(function(th){ th.addEventListener('click',function(){ o.onSort(th.getAttribute('data-k')); }); });
   }
   function downloadCSV(cols,rows,filename,rank){
@@ -52,7 +62,7 @@ var VPUI = (function(){
   }
 
   // Column picker: shared selection (saved in localStorage) across pages.
-  var SUBS={'Vicky P+':'Vicky<sub>P</sub>+','V ERA':'<sub>V</sub>ERA','Vicky H+':'Vicky<sub>H</sub>+','V wOBA':'<sub>V</sub>wOBA','V wOBA Gap':'<sub>V</sub>wOBA Gap'};
+  var SUBS={'Vicky P+':'Vicky<sub>P</sub>+','Vicky H+':'Vicky<sub>H</sub>+','V wOBA':'<sub>V</sub>wOBA','V wOBA Gap':'<sub>V</sub>wOBA Gap'};
   function lab(n){ return SUBS[n]||esc(n); }
   function Picker(ctx,onChange,opts){
     var self=this; this.ctx=ctx; this.onChange=onChange; this.key=(opts&&opts.key)||LS_KEY; this.only=opts&&opts.only; this.defaults=(opts&&opts.defaults)||function(c){ return VP.defaultCols(c); };
@@ -68,13 +78,12 @@ var VPUI = (function(){
     $('picker').addEventListener('change',function(e){
       var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
       if(e.target.checked&&i<0) self.chosen.push(n); else if(!e.target.checked&&i>=0) self.chosen.splice(i,1);
-      self.save(); onChange();
-      var o=$('loadouts'); if(o) [].forEach.call(o.querySelectorAll('button'),function(x){ x.classList.remove('on'); });
+      self.touched(); onChange();
     });
     if(opts&&opts.loadouts){
       var bar=document.createElement('div'); bar.className='loadouts'; bar.id='loadouts';
-      bar.innerHTML='<span>Loadout</span>'+Object.keys(opts.loadouts).map(function(k){ return '<button type="button" data-l="'+esc(k)+'">'+esc(k)+'</button>'; }).join('');
-      $('picker').insertAdjacentElement('beforebegin',bar);
+      bar.innerHTML='<span>Loadouts</span>'+Object.keys(opts.loadouts).map(function(k){ return '<button type="button" data-l="'+esc(k)+'">'+esc(k)+'</button>'; }).join('');
+      $('picker').insertBefore(bar,$('picker').firstChild);
       var dl=opts.loadouts.Default; if(dl&&JSON.stringify(self.chosen)===JSON.stringify(dl.filter(function(n){ return n in ctx.meta; }))) bar.querySelector('[data-l="Default"]').classList.add('on');
       bar.addEventListener('click',function(e){
         var k=e.target.getAttribute('data-l'); if(k===null) return;
@@ -87,13 +96,18 @@ var VPUI = (function(){
         bar.insertAdjacentElement('afterend',box);
         box.addEventListener('input',function(e){ if(e.target.id==='adjQ') self.drawAdj(); });
         box.addEventListener('change',function(e){
-          var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
+          e.stopPropagation(); var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
           if(e.target.checked&&i<0) self.chosen.push(n); else if(!e.target.checked&&i>=0) self.chosen.splice(i,1);
           self.save(); self.draw(); onChange();
         });
         this.drawAdj();
       }
     }
+    $('picker').addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('button[data-mv]'); if(!b) return;
+      var n=b.getAttribute('data-n'), i=self.chosen.indexOf(n), j=i+(b.getAttribute('data-mv')==='l'?-1:1);
+      if(i<0||j<0||j>=self.chosen.length) return; self.chosen.splice(j,0,self.chosen.splice(i,1)[0]); self.touched(); self.onChange();
+    });
     this.draw();
   }
   var ADJ_LOADOUT='Park/Era Adj';
@@ -101,19 +115,44 @@ var VPUI = (function(){
     var self=this, q=($('adjQ')||{value:''}).value.trim().toLowerCase(), L=self.ctx.adjList||[];
     $('adjList').innerHTML=L.filter(function(d){ return !q||d.label.toLowerCase().indexOf(q)>=0; }).map(function(d){ return '<label><input type="checkbox" data-n="'+esc(d.col)+'"'+(self.chosen.indexOf(d.col)>=0?' checked':'')+'>'+lab(d.col)+'</label>'; }).join('')||'<span style="font-size:12px;color:#999">none</span>';
   };
+  // Called after the chosen list changes by hand: saves, clears the loadout highlight, redraws the popup.
+  Picker.prototype.touched=function(){ this.save(); var o=$('loadouts'); if(o) [].forEach.call(o.querySelectorAll('button'),function(x){ x.classList.remove('on'); }); this.draw(); };
+  // Drag a header onto another header: the dragged column takes that column's place.
+  Picker.prototype.move=function(from,to){
+    from=String(from).replace(/^c:/,''); to=String(to).replace(/^c:/,'');
+    var i=this.chosen.indexOf(from), j=this.chosen.indexOf(to); if(i<0||j<0||i===j) return;
+    this.chosen.splice(j,0,this.chosen.splice(i,1)[0]); this.touched(); this.onChange();
+  };
   Picker.prototype.save=function(){ lsSet(this.key,JSON.stringify(this.chosen)); };
   Picker.prototype.set=function(a){ [].forEach.call(document.querySelectorAll('#loadouts button'),function(x){ x.classList.remove('on'); }); this.chosen=a; this.save(); this.draw(); if(this.adjBox) this.drawAdj(); this.onChange(); };
+  // Stat groups for the column list. First matching rule wins; anything unmatched lands in Other.
+  var GROUPS=[
+    ['Playing time & counting',/^(G|GS|W|L|SV|IP|PA|TBF|HR|R|RBI|SB|ER|BB|IBB|HBP|SO|WP|BK|RS|Events|Barrels|HardHit|FB BBE|HH FB BBE|Pull FB BBE|HH Pull FB BBE|FB HR|HH FB HR|Pull FB HR|HH Pull FB HR)$/],
+    ['Value & WAR',/^(f?WAR|vWAR|RAR|Rep|Lg Adj|Off|BsR|Bat|Vicky [PH]\+|V wOBA( Gap)?|vERA|vERA-)$/],
+    ['ERA estimators',/^(ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|E-F|RA9|RA9def|RS\/9)$/],
+    ['Defense',/^(Inn|Inn \w+|IF Runs|OF Runs|Catch Runs|Def Runs|Def|Fld|Pos Adj|dWAR|FRV|Range|Arm|Throwing|Blocking|Framing|PO|A|E|FE|TE|DP[SFT]?|Scp|SB Against|CS Against|PB|WP \(C\)|Inf DP|1B Rec|FP)$/],
+    ['Pitch modeling',/^(Stuff\+|Location\+|Pitching\+|vFA.*)$/],
+    ['Bat tracking',/^(BatSpd|FastSw%|SqUp\w+%|Blast\w+%|CompSw|Tilt|AtkAng|AtkDir|IdealAtkAng%|SwgLng)$/],
+    ['Plate discipline',/(Swing%|Contact%|Zone%|SwStr%|CStr%|CSW%|F-Strike%)/],
+    ['Batted ball & contact quality',/^(EV|LA|EV90|maxEV|Barrel%|HardHit%|xBA|xSLG|xwOBA|LD%|GB%|FB%|IFFB%|GB\/FB|HR\/FB|BABIP|LOB%|Pull%|Cent%|Oppo%|Soft%|Med%|Hard%|(HH |Pull |HH Pull )?FB .*|(HH |Pull |HH Pull )?FB% \\(sc\\)|(HH |Pull |HH Pull )?FB%)$/],
+    ['Plus stats (100 = average)',/[+]$/],
+    ['Rates & results',/^(gmLI|K%|BB%|K-BB%|K\/9|BB\/9|HR\/9|AVG|OBP|SLG|ISO|wOBA|BB\/K|K%\+|BB%\+)$/]
+  ];
+  function groupOf(n){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i][1].test(n)) return GROUPS[i][0]; return 'Other'; }
   Picker.prototype.draw=function(){
-    var self=this, q=$('pickQ').value.trim().toLowerCase();
-    ['info','stat'].forEach(function(kind){
-      var h='';
-      self.ctx.columns.forEach(function(c){
-        if(c.kind!==kind || c.name==='Name' || c.name==='Season' || (self.only && self.only.indexOf(c.name)<0)) return;
-        if(q && c.name.toLowerCase().indexOf(q)<0) return;
-        h+='<label><input type="checkbox" data-n="'+esc(c.name)+'"'+(self.chosen.indexOf(c.name)>=0?' checked':'')+'>'+lab(c.name)+'</label>';
-      });
-      $(kind==='info'?'pickInfo':'pickStat').innerHTML=h||'<span style="font-size:12px;color:#999">none</span>';
+    var self=this, q=$('pickQ').value.trim().toLowerCase(), strip='', info='', by={}, order=GROUPS.map(function(g){return g[0];}).concat(['Other']);
+    function box(c){ return '<label><input type="checkbox" data-n="'+esc(c.name)+'"'+(self.chosen.indexOf(c.name)>=0?' checked':'')+'>'+lab(c.name)+'</label>'; }
+    self.ctx.columns.forEach(function(c){
+      if((c.kind!=='info'&&c.kind!=='stat') || c.name==='Name' || c.name==='Season' || (self.only && self.only.indexOf(c.name)<0)) return;
+      if(q && c.name.toLowerCase().indexOf(q)<0) return;
+      if(c.kind==='info') info+=box(c); else { var g=groupOf(c.name); (by[g]=by[g]||[]).push(box(c)); }
     });
+    $('pickInfo').innerHTML=info||'<span style="font-size:12px;color:#999">none</span>';
+    var h=''; order.forEach(function(g){ if(by[g]) h+='<div class="pgrp"><h5>'+esc(g)+'</h5><div class="grid">'+by[g].join('')+'</div></div>'; });
+    $('pickStat').innerHTML=h||'<span style="font-size:12px;color:#999">none</span>';
+    var shown=self.chosen.filter(function(n){ return n!=='Name'&&n!=='Season'; });
+    strip=shown.map(function(n,i){ return '<span class="chip"><button type="button" data-mv="l" data-n="'+esc(n)+'" aria-label="Move '+esc(n)+' left"'+(i?'':' disabled')+'>‹</button>'+lab(n)+'<button type="button" data-mv="r" data-n="'+esc(n)+'" aria-label="Move '+esc(n)+' right"'+(i<shown.length-1?'':' disabled')+'>›</button></span>'; }).join('');
+    var o=$('pickOrder'); if(o) o.innerHTML=strip||'<span style="font-size:12px;color:#999">No columns chosen</span>';
   };
   Picker.prototype.cols=function(skip){
     var self=this; return this.chosen.filter(function(n){ return n!=='Name'&&n!=='Season'&&n!==skip; }).map(function(n){ return dataCol(self.ctx,n); });
@@ -175,7 +214,7 @@ var VPUI = (function(){
   }
   // Qualified: 3.1 PA per team game (502 in 162), or 161.1 IP in 162 games (a game's worth of innings minus 2/3), summed over the seasons in the row. 2020 had 60 games.
   function qualNeed(seasons, kind){ return seasons.reduce(function(a,s){ var g=s===2020?60:162; return a+(kind==='pa'? Math.floor(3.1*g) : g-2/3-1e-6); },0); }
-  var PICKER_HTML='<div class="picker hidden" id="picker"><div class="top"><input type="search" id="pickQ" placeholder="Find a column…"><button id="pickStats" type="button">Add all stats</button><button id="pickClear" type="button">Clear</button><button id="pickReset" type="button">Reset</button></div><h4>Player info</h4><div class="grid" id="pickInfo"></div><h4>Stats</h4><div class="grid" id="pickStat"></div></div>';
+  var PICKER_HTML='<div class="picker hidden" id="picker"><div class="top"><input type="search" id="pickQ" placeholder="Find a column…"><button id="pickStats" type="button">Add all stats</button><button id="pickClear" type="button">Clear</button><button id="pickReset" type="button">Reset</button></div><h4>Column order <em>(drag a column heading in the table, or use the arrows)</em></h4><div class="chips" id="pickOrder"></div><h4>Player info</h4><div class="grid" id="pickInfo"></div><h4>Stats</h4><div id="pickStat" class="statlist"></div></div>';
   function inputsNote(ctx){
     var names=ctx.feats.map(function(f){return f.key;}).join(', ');
     return 'Vicky+ is a composite of '+names+', weighted and scaled so 100 = league average (weighted by innings pitched) and 20 points = 1 standard deviation within each season.'+(ctx.full?'':' Add Z-Contact% and SwStr% to the export for the full six-input version.');
