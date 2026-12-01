@@ -36,6 +36,7 @@
       <input type="search" id="q" placeholder="Search name or team">
       <div class="viewing" id="viewing"></div>
     </div>
+    <div class="row" id="sfRow"></div>
   </div>
 
   <div class="actions"><button class="btn secondary" id="colsBtn" type="button">Columns</button><button class="btn" id="csvBtn" type="button">Download CSV</button><button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button></div>
@@ -54,7 +55,7 @@
 <script>
 (function(){
   var $=VPUI.$, esc=VPUI.esc;
-  var CTX, RECS=[], PK, mode='player', sel=[], sortKey='', sortDir='desc', limit=250, shownRows=[], cols=[];
+  var SF, CTX, RECS=[], PK, mode='player', sel=[], sortKey='', sortDir='desc', limit=250, shownRows=[], cols=[];
   var POS_ORDER=['C','1B','2B','3B','SS','LF','CF','RF','OF','DH'];
   VPUI.warHref=function(r){ return (r.id&&r.Season!=null&&String(r.SeasonLabel)===String(r.Season)&&!r._career&&mode!=='team')? 'war.html?id='+encodeURIComponent(r.id)+'&season='+r.Season : null; };
   var DEFAULTS=['Team','Pos','G','PA','Inn','Def','dWAR','FRV','Range','Arm','E','FP'], ONLY=DEF_COLS;
@@ -173,7 +174,7 @@
     var o=opts(); cols=buildCols(o);
     var col=cols.filter(function(c){return c.k===sortKey;})[0];
     if(!col){ sortKey=(cols.some(function(c){return c.k==='c:Def';})?'c:Def':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':(cols.some(function(c){return c.k==='c:Vicky H+';})?'c:Vicky H+':'Name'))); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
-    var list=VPUI.sortRows(rowsFor(o),col,sortDir); cols=cols.filter(function(c){ return DEF_OPT.indexOf(c.k.replace('c:',''))<0 || list.some(function(r){ return c.get(r)!=null; }); }); shownRows=list; var top=list.slice(0,limit);
+    var list=VPUI.sortRows(SF?SF.apply(rowsFor(o)):rowsFor(o),col,sortDir); cols=cols.filter(function(c){ return DEF_OPT.indexOf(c.k.replace('c:',''))<0 || list.some(function(r){ return c.get(r)!=null; }); }); shownRows=list; var top=list.slice(0,limit);
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
       check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},
       onSort:function(k){ var c=cols.filter(function(x){return x.k===k;})[0];
@@ -189,6 +190,7 @@
     load(data);
   }).then(function(){
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
+    SF=new VPUI.StatFilter(CTX,$('sfRow'),function(){ limit=250; render(); });
     PK=new VPUI.Picker(CTX,render,{key:'vp_cols_def_v2', only:ONLY, loadouts:{Summary:function(){ return DEF_VIEW($('pos').value,'Summary'); }, Breakdown:function(){ return DEF_VIEW($('pos').value,'Breakdown'); }}, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), ys=seasons.slice().reverse();
     var opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };

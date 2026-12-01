@@ -8,8 +8,8 @@ var BUB = (function(){
   // ---- stat directions per card kind (stats with no clear good direction get no bubble)
   var L=function(s){ var o={}; s.split('|').forEach(function(k){ o[k]=1; }); return o; };
   var SPEC={
-    hit:{ hi:L('HR|R|RBI|SB|Barrels|HardHit|BB%|ISO|BABIP|AVG|OBP|SLG|wOBA|xwOBA|xBA|xSLG|wRC+|BsR|Off|Bat|Def|WAR|dWAR|EV|EV90|EV90+|maxEV|Barrel%|HardHit%|Hard%|BatSpd|FastSw%|SqUpCon%|SqUpSw%|BlastCon%|BlastSw%|IdealAtkAng%|Contact% (sc)|Z-Contact%|O-Contact%|Z-Contact% (mlb)|O-Contact% (mlb)|Vicky H+|V wOBA|HR+|AVG+|OBP+|SLG+|ISO+|BABIP+|BB%+|xwOBA+|EV+|Barrel%+|HardHit%+|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP'),
-          lo:L('K%|K%+|IFFB%+|Soft%|IFFB%|O-Swing% (mlb)|E|FE|TE|PB|WP (C)') },
+    hit:{ hi:L('H-Swing%|HR|R|RBI|SB|Barrels|HardHit|BB%|ISO|BABIP|AVG|OBP|SLG|wOBA|xwOBA|xBA|xSLG|wRC+|BsR|Off|Bat|Def|WAR|dWAR|EV|EV90|EV90+|maxEV|Barrel%|HardHit%|Hard%|BatSpd|FastSw%|SqUpCon%|SqUpSw%|BlastCon%|BlastSw%|IdealAtkAng%|Contact% (sc)|Z-Contact%|O-Contact%|Z-Contact% (mlb)|O-Contact% (mlb)|Vicky H+|V wOBA|HR+|AVG+|OBP+|SLG+|ISO+|BABIP+|BB%+|xwOBA+|EV+|Barrel%+|HardHit%+|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP'),
+          lo:L('K%|K%+|IFFB%+|Soft%|IFFB%|O-Swing% (mlb)|C-Swing%|W-Swing%|E|FE|TE|PB|WP (C)') },
     pit:{ hi:L('K%|K/9|K-BB%|K%+|Stuff+|Location+|Pitching+|vFA (pi)|WAR|O-Swing%|SwStr%|CSW%|CStr%|F-Strike%|Vicky P+|LOB%'),
           lo:L('ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|BB%|BB/9|HR/9|HR/FB|HR|BABIP|EV|EV90|maxEV|Barrel%|HardHit%|BB%+|O-Contact%|Z-Contact%|Contact%|V ERA') },
     def:{ hi:L('Def|dWAR|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP|Fld|WAR'), lo:L('E|FE|TE|PB|WP (C)') }
@@ -19,6 +19,11 @@ var BUB = (function(){
   // stat -> park factor column (from park-factors.csv); counts are adjusted record by record, rates by a weighted factor
   var PFCOL={'HR':'HR','HR/9':'HR','HR/FB':'HR','K%':'SO','K/9':'SO','BB%':'BB','BB/9':'BB','GB%':'GB','FB%':'FB','LD%':'LD','IFFB%':'IFFB','R':'BASIC','RBI':'BASIC'};
   var COUNT={'HR':1,'R':1,'RBI':1};
+  // flyball splits (hitters): every column except launch angle gets a bubble; flyball HR is park adjusted like HR
+  ['FB','HH FB','Pull FB','HH Pull FB'].forEach(function(l){
+    ['BBE','HR','HR%','EV','Dist','Barrel%','wOBA','xwOBA','SLG','xSLG'].forEach(function(m){ SPEC.hit.hi[l+' '+m]=1; });
+    SPEC.hit.hi[l==='FB'?'FB% (sc)':l+'%']=1; PFCOL[l+' HR']='HR'; PFCOL[l+' HR%']='HR'; COUNT[l+' HR']=1;
+  });
 
   function csv(line){ var o=[], cur='', q=false; for(var i=0;i<line.length;i++){ var c=line[i]; if(c==='"') q=!q; else if(c===','&&!q){ o.push(cur); cur=''; } else cur+=c; } o.push(cur); return o; }
   function full(c){ return (typeof VPUI!=='undefined' && VPUI.teamName(c)) || ''; }

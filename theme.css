@@ -118,4 +118,6 @@ input[type=number]{ min-width:84px; }
   .picker label{ padding:4px 0; }
 }
 @media (max-width:760px){ .panel .row{ gap:10px 12px; } .tablewrap{ -webkit-overflow-scrolling:touch; } }
-td.est{ font-style:italic; }
+td.inc{ font-style:italic; }
+.sfrow{ display:inline-flex; align-items:center; gap:6px; margin-right:10px; }
+.sfn{ width:150px; } .sfv{ width:90px; } .sfx{ border:0; background:none; font-size:18px; cursor:pointer; color:var(--blue-gray); padding:0 4px; }

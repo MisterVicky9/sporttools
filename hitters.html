@@ -33,10 +33,12 @@
     <div class="row">
       <label class="l" for="cand">Candidates:</label><select id="cand"><option value="all">All</option><option value="up">Breakout (Vicky+ above actual)</option><option value="down">Regression (actual above Vicky+)</option></select>
       <label class="l" for="gap">Gap of at least:</label><input type="number" id="gap" value="0.020" min="0" step="0.005" aria-label="Minimum gap">
+      <label class="chk"><input type="checkbox" id="qual"> Qualified</label>
       <label class="l" for="minPA" id="paLabel">PA (min to max):</label><input type="number" id="minPA" value="100" min="0" step="25" aria-label="Minimum PA"> to <input type="number" id="maxPA" min="0" step="25" placeholder="no max" aria-label="Maximum PA">
       <input type="search" id="q" placeholder="Search name or team">
       <div class="viewing" id="viewing"></div>
     </div>
+    <div class="row" id="sfRow"></div>
   </div>
 
   <div class="actions"><button class="btn secondary" id="colsBtn" type="button">Columns</button><button class="btn" id="csvBtn" type="button">Download CSV</button><button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button></div>
@@ -54,7 +56,7 @@
 <script>
 (function(){
   var $=VPUI.$, esc=VPUI.esc;
-  var CTX, RECS=[], PK, mode='player', sel=[], sortKey='', sortDir='desc', limit=250, shownRows=[], cols=[];
+  var SF, CTX, RECS=[], PK, mode='player', sel=[], sortKey='', sortDir='desc', limit=250, shownRows=[], cols=[];
   var POS_ORDER=['C','1B','2B','3B','SS','LF','CF','RF','OF','DH'];
   VPUI.warHref=function(r){ return (r.id&&r.Season!=null&&String(r.SeasonLabel)===String(r.Season)&&!r._career&&mode!=='team')? 'war.html?id='+encodeURIComponent(r.id)+'&season='+r.Season : null; };
   var DEFAULTS=LOADOUTS.hitters.Default;
@@ -108,8 +110,9 @@
     var single=$('single').value, from=parseInt($('from').value), to=parseInt($('to').value);
     if(single){ from=to=parseInt(single); } else if(from>to){ var t=from; from=to; to=t; }
     return {from:from,to:to,team:$('team').value,pos:$('pos').value,splitSeasons:$('splitSeasons').checked, splitTeams:$('splitTeams').checked,
-            minPA:parseFloat($('minPA').value)||0, maxPA:($('maxPA').value===''?null:parseFloat($('maxPA').value)), q:$('q').value.trim().toLowerCase(), cand:$('cand').value, gap:parseFloat($('gap').value)||0};
+            minPA:parseFloat($('minPA').value)||0, maxPA:($('maxPA').value===''?null:parseFloat($('maxPA').value)), q:$('q').value.trim().toLowerCase(), cand:$('cand').value, gap:parseFloat($('gap').value)||0, qual:$('qual').checked};
   }
+  function qualPA(r){ return VPUI.qualNeed((r.grp||[r]).map(function(x){return x.Season;}).filter(function(v,i,a){return a.indexOf(v)===i;}),'pa'); }
   function gapOf(r){ var i=CTX.idx['V wOBA Gap']; return i==null? null : r.raw[i]; }
   function candFilter(list,o){ return o.cand==='all'? list : list.filter(function(r){ var g=gapOf(r); return g!=null && (o.cand==='up'? g>=o.gap : -g>=o.gap); }); }
   function rowsFor(o){ return candFilter(rowsFor0(o),o); }
@@ -120,7 +123,7 @@
       var skipped=0, g={};
       base.forEach(function(r){
         if(r.Team==='- - -'){ skipped++; return; }
-        if(r.PA<o.minPA || (o.maxPA!=null && r.PA>o.maxPA)) return;
+        if(r.PA<o.minPA || (o.maxPA!=null && r.PA>o.maxPA) || (o.qual && r.PA<qualPA(r))) return;
         var k=r.Team+(o.splitSeasons?'|'+r.Season:''); (g[k]=g[k]||[]).push(r);
       });
       rowsFor0.skipped=skipped;
@@ -131,7 +134,7 @@
     base.forEach(function(r){ var k=r.id+(ss?'|'+r.Season:'')+(o.splitTeams?'|'+r.Team:''); (g2[k]=g2[k]||[]).push(r); });
     list=Object.keys(g2).map(function(k){ return g2[k].length>1? combine(g2[k]) : g2[k][0]; });
     return list.filter(function(r){
-      if(r.PA<o.minPA) return false;
+      if(r.PA<o.minPA || (o.qual && r.PA<qualPA(r))) return false;
       if(o.maxPA!=null && r.PA>o.maxPA) return false;
       if(o.team!=='all' && !r.teams[o.team]) return false;
       if(o.pos!=='all' && primary(r.Pos)!==o.pos) return false;
@@ -170,7 +173,7 @@
     var o=opts(); cols=buildCols(o);
     var col=cols.filter(function(c){return c.k===sortKey;})[0];
     if(!col){ sortKey=(cols.some(function(c){return c.k==='c:wRC+';})?'c:wRC+':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':(cols.some(function(c){return c.k==='c:Vicky H+';})?'c:Vicky H+':'Name'))); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
-    var list=VPUI.sortRows(rowsFor(o),col,sortDir); shownRows=list; var top=list.slice(0,limit);
+    var list=VPUI.sortRows(SF?SF.apply(rowsFor(o)):rowsFor(o),col,sortDir); shownRows=list; var top=list.slice(0,limit);
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
       check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},
       onSort:function(k){ var c=cols.filter(function(x){return x.k===k;})[0];
@@ -187,6 +190,7 @@
     return BUB.load().then(function(){ return HP.fetchWeights('hitter-vplus.json'); }).then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
   }).then(function(){
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
+    SF=new VPUI.StatFilter(CTX,$('sfRow'),function(){ limit=250; render(); });
     PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, adj:true, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), ys=seasons.slice().reverse();
     var opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
@@ -197,7 +201,7 @@
     $('posBox').classList.toggle('hidden', !('Pos' in CTX.idx));
     $('single').innerHTML='<option value="">Select</option>'+opt(ys); $('single').value=String(ys[0]);
     $('from').innerHTML=opt(seasons); $('to').innerHTML=opt(ys); $('from').value=String(seasons[0]); $('to').value=String(ys[0]);
-    ['team','pos','splitSeasons','splitTeams','single','from','to','minPA','maxPA','q','cand','gap'].forEach(function(id){
+    ['team','pos','splitSeasons','splitTeams','single','from','to','minPA','maxPA','q','cand','gap','qual'].forEach(function(id){
       $(id).addEventListener('input',function(){
         if(id==='from'||id==='to') $('single').value=''; limit=250;
         if(id==='cand' && $('cand').value!=='all'){ if(PK.chosen.indexOf('V wOBA Gap')<0 && 'V wOBA Gap' in CTX.idx) PK.set(PK.chosen.concat('V wOBA Gap')); sortKey='c:V wOBA Gap'; sortDir=$('cand').value==='up'?'desc':'asc'; }

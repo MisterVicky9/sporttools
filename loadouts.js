@@ -14,11 +14,11 @@ var LOADOUTS={
   hitters:{
     'Default':['Team','Pos','PA','wOBA','xwOBA','wRC+','BB%','K%','EV90','Barrel%','HardHit%','Vicky H+','V wOBA','WAR'],
     'Vicky H+':['Team','Pos','PA','Vicky H+','V wOBA','V wOBA Gap','wOBA','xwOBA','wRC+','WAR'],
-    'Vicky H+ Inputs':['Team','Pos','PA','Vicky H+','EV90','O-Swing%','HH FB Share','BatSpd','Z-Swing%','FB EV','IdealAtkAng%'],
-    'Flyballs':['Team','Pos','PA','FB BBE','FB Share','FB EV','FB LA','FB Dist','FB HR','FB HR%','FB wOBA','HH FB Share','HH FB EV','HH FB HR%','Pull FB Share','Pull FB HR%','HH Pull FB Share','HH Pull FB HR'],
+    'Vicky H+ Inputs':['Team','Pos','PA','Vicky H+','EV90','O-Swing%','HH FB%','BatSpd','Z-Swing%','FB EV','IdealAtkAng%'],
+    'Flyballs':['Team','Pos','PA','FB BBE','FB% (sc)','FB EV','FB LA','FB Dist','FB HR','FB HR%','FB wOBA','HH FB%','HH FB EV','HH FB HR%','Pull FB%','Pull FB HR%','HH Pull FB%','HH Pull FB HR'],
     'Breakout/Regression':['Team','Pos','PA','wOBA','V wOBA','V wOBA Gap','Vicky H+','xwOBA','wRC+','EV90'],
     'Results':['Team','Pos','G','PA','HR','R','RBI','SB','AVG','OBP','SLG','wOBA','wRC+','Off','BsR','Def','WAR'],
-    'Statcast':['Team','Pos','PA','xwOBA','xBA','xSLG','EV','EV90','EV90+','maxEV','LA','Barrel%','HardHit%','BatSpd','BlastCon%','SqUpCon%','AtkAng'],
+    'Statcast':['Team','Pos','PA','xwOBA','xBA','xSLG','EV','EV90','EV90+','maxEV','LA','Barrel%','HardHit%','BatSpd','BlastCon%','SqUpCon%','AtkAng','H-Swing%','S-Swing%','C-Swing%'],
     'Defense':['Team','Pos','G','PA','Inn','Def','dWAR','FRV','Range','Arm','Throwing','Blocking','Framing','E','FP'],
     'Park/Era Adj':['Team','Pos','PA','wRC+','Vicky H+','EV90+','K%+','BB%+','HR+','xwOBA+'],
     'Advanced':['Team','Pos','PA','Vicky H+','V wOBA','xwOBA','BB%','K%','Z-Contact% (mlb)','O-Swing% (mlb)','EV90','maxEV','Barrel%','HardHit%','GB%']

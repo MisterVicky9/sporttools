@@ -86,7 +86,8 @@
   }
   var BB_SPLITS=['All','FB','HH FB','Pull FB','HH Pull FB'], BB_NAMES={All:'All batted balls',FB:'Flyballs','HH FB':'Hard-hit flyballs','Pull FB':'Pulled flyballs','HH Pull FB':'Hard-hit pulled flyballs'};
   var BB_MET=['BBE','Share','HR','HR%','EV','LA','Dist','Barrel%','wOBA','xwOBA','SLG','xSLG'], BB_ALL={BBE:'Events',HR:'HR',EV:'EV',LA:'LA','Barrel%':'Barrel%'};
-  function bbCell(rec,sp,m){ var n=sp==='All'? BB_ALL[m] : sp+' '+m; return n? val(rec,n) : null; }
+  function bbName(sp,m){ return m==='Share'? (sp==='FB'?'FB% (sc)':sp+'%') : sp+' '+m; }
+  function bbCell(rec,sp,m){ var n=sp==='All'? BB_ALL[m] : bbName(sp,m); return n? val(rec,n) : null; }
   function bbSeasonRecs(){
     var by={}; mine.forEach(function(r){ (by[r.Season]=by[r.Season]||[]).push(r); });
     var out=Object.keys(by).map(Number).sort().map(function(s){ var g=by[s], t=g.length===1?g[0]:combine(g); return {label:String(s), rec:t}; });
@@ -99,7 +100,7 @@
     if(mode==='split'){ var sp=$('bbSplit').value; rows=recs.map(function(x){ return {label:x.label, rec:x.rec, sp:sp}; }); }
     else { var rc=recs.filter(function(x){ return x.label===$('bbSeason').value; })[0]||recs[recs.length-1]; rows=BB_SPLITS.map(function(sp){ return {label:BB_NAMES[sp], rec:rc.rec, sp:sp}; }); }
     var c=[{k:'L',label:mode==='split'?'Season':'Split',txt:true,sortable:false,get:function(r){return r.label;}}].concat(BB_MET.map(function(m){
-      return {k:m,label:m==='BBE'?'BBE':m,sortable:false,get:function(r){ return bbCell(r.rec,r.sp,m); },fmt:VP.fmtFor(CTX.meta['FB '+m])};
+      return {k:m,label:m==='Share'?'%':m,sortable:false,get:function(r){ return bbCell(r.rec,r.sp,m); },fmt:VP.fmtFor(CTX.meta[bbName('FB',m)])};
     }));
     VPUI.drawTable({el:$('bbTbl'),cols:c,rows:rows,rank:false});
   }
@@ -131,10 +132,15 @@
     });
     var career=combine(mine); career._k='total'; career._career=true; career.SeasonLabel='Career'; career.Team='';
     if(ss && totals.length>1 && sub.length===mine.length) rows.push(career);
+    if(ss && totals.length>1 && sub.length===mine.length){
+      var tg={}; mine.forEach(function(r){ if(r.Team && r.Team!=='- - -') (tg[r.Team]=tg[r.Team]||[]).push(r); });
+      var tn=Object.keys(tg).sort(function(a,b){ return Math.min.apply(null,tg[a].map(function(r){return r.Season;}))-Math.min.apply(null,tg[b].map(function(r){return r.Season;})); });
+      if(tn.length>1) tn.forEach(function(k){ var t=combine(tg[k]), y=tg[k].map(function(r){return r.Season;}).filter(function(v,i,a){return a.indexOf(v)===i;}).length; t._k='total'; t._tm=true; t.Team=k; t.SeasonLabel=k+' ('+y+(y>1?' Yrs)':' Yr)'); rows.push(t); });
+    }
     tableRows=rows;
     cols=[
       {k:'Name',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},
-      {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}
+      {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career||r._tm?'':r.Team;}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
     VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, pop:popFor, wt:function(r){ return r.PA; }, seasons:Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), def:'c:'+METRIC});

@@ -91,7 +91,7 @@
       recs:function(id){ return RECS.filter(function(r){return r.id===id;}); },
       agg:function(g){ return VP.aggregate(g,CTX); }, pool:function(s){ return SP[s]||(SP[s]=SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; })); },
       seasons:function(r,id){ return (r._career? A.recs(id) : (r.rows||[r])).map(function(x){return x.Season;}); },
-      extra:[{k:'V',label:'Vicky P+',bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},{k:'VE',label:'V ERA',bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}]}
+      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},{k:'VE',label:'V ERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}]}
   };
   A=ADAPT[T];
   function build(e){
@@ -148,7 +148,7 @@
   $('csvBtn').onclick=function(){ VPUI.downloadCSV(cols,rows,'comparison.csv',false); };
   $('cardBtn').onclick=function(){
     var chosen=rows.filter(function(r){ return sel.indexOf(r._e)>=0; }), same=chosen.every(function(r){return r.id===chosen[0].id;});
-    var cc=chosen.map(function(r){ return {label:same? r.SeasonLabel : r.Name+' '+r.SeasonLabel, row:r, team:VPUI.teamName(r._career? (A.recs(r.id).slice(-1)[0]||{}).Team : r.Team)}; });
+    var cc=chosen.map(function(r){ return {label:same? r.SeasonLabel : r.Name, row:r, team:VPUI.teamName(r._career? (A.recs(r.id).slice(-1)[0]||{}).Team : r.Team)}; });
     VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name'&&c.k!=='Season';}), {title: same? chosen[0].Name : 'Player Comparison', team: same? cc[0].team : '', subtitle:'Season',
       bub:{kind:A.kind, ctx:CTX, poolFor:A.pool, ownFor:function(s,c){ var g=A.recs(c.row.id).filter(function(r){return r.Season===s;}); return g.length? A.agg(g) : null; }, key:function(r){ return r.id; }, seasonsOf:function(c){ return A.seasons(c.row,c.row.id).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
   };

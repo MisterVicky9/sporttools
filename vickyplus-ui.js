@@ -10,7 +10,7 @@ var VPUI = (function(){
     var m=ctx.meta[name], i=ctx.idx[name];
     var col={k:'c:'+name, label:name, txt:m.type==='text', get:function(r){ return r.raw[i]; }, fmt:VP.fmtFor(m)};
     // WAR links to the WAR editor when the page provides VPUI.warHref(row) (single-season position player rows only)
-    if((name==='Vicky H+'||name==='V wOBA'||name==='V wOBA Gap') && '_vhEst' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhEst]>0; };
+    if((name==='Vicky H+'||name==='V wOBA'||name==='V wOBA Gap') && '_vhInc' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhInc]>0; };
     if(name==='WAR') col.html=function(r,s){ var h=VPUI.warHref&&VPUI.warHref(r); return h? '<a class="warlink" href="'+esc(h)+'" title="Open in WAR editor">'+esc(s)+'</a>' : esc(s); };
     return col;
   }
@@ -36,7 +36,7 @@ var VPUI = (function(){
         var v=c.get(r), s=c.fmt? c.fmt(v,r) : (v==null?'':v);
         s = c.html ? c.html(r,s) : esc(s);
         var mk=c.mark&&c.mark(r)&&s!=='';
-        h+='<td class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.bold?'key ':'')+(mk?'est':'')+'">'+s+(mk?'*':'')+'</td>';
+        h+='<td class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.bold?'key ':'')+(mk?'inc':'')+'">'+s+(mk?'*':'')+'</td>';
       });
       h+='</tr>';
     });
@@ -118,6 +118,35 @@ var VPUI = (function(){
   Picker.prototype.cols=function(skip){
     var self=this; return this.chosen.filter(function(n){ return n!=='Name'&&n!=='Season'&&n!==skip; }).map(function(n){ return dataCol(self.ctx,n); });
   };
+  // Minimum-value filters: any stat (typed in the box, with suggestions) must be at least the number given. Percent stats are entered as percents.
+  function StatFilter(ctx,host,onChange,extra){
+    var names={};
+    (extra||[]).forEach(function(e){ names[e.name]={get:e.get,pct:!!e.pct}; });
+    ctx.columns.forEach(function(c){ if(c.type==='num' && c.kind!=='aux' && c.name!=='Season' && !(c.name in names)) names[c.name]={get:dataCol(ctx,c.name).get,pct:c.fmt==='pct'}; });
+    host.innerHTML='<label class="l">Minimum value:</label><span class="sfl"></span><button type="button" class="btn secondary sfadd">+ Add</button><datalist id="sfNames">'+Object.keys(names).map(function(n){ return '<option value="'+esc(n)+'">'; }).join('')+'</datalist>';
+    var box=host.querySelector('.sfl');
+    function add(){
+      var s=document.createElement('span'); s.className='sfrow';
+      s.innerHTML='<input class="sfn" list="sfNames" placeholder="Stat" aria-label="Stat"> &ge; <input class="sfv" type="number" step="any" placeholder="min" aria-label="Minimum value"><button type="button" class="sfx" aria-label="Remove filter">&times;</button>';
+      box.appendChild(s);
+    }
+    add();
+    host.addEventListener('input',function(e){
+      if(e.target.classList.contains('sfn')){ var n=names[e.target.value]; e.target.nextElementSibling.placeholder=n&&n.pct?'min (%)':'min'; }
+      onChange();
+    });
+    host.addEventListener('click',function(e){
+      if(e.target.classList.contains('sfadd')) add();
+      else if(e.target.classList.contains('sfx')){ var r=e.target.parentNode; if(box.children.length>1) r.remove(); else r.querySelectorAll('input').forEach(function(i){ i.value=''; }); onChange(); }
+    });
+    this.apply=function(rows){
+      var fs=[].map.call(box.querySelectorAll('.sfrow'),function(s){ var n=names[s.querySelector('.sfn').value], v=parseFloat(s.querySelector('.sfv').value); return n&&!isNaN(v)? {n:n,v:v} : null; }).filter(Boolean);
+      if(!fs.length) return rows;
+      return rows.filter(function(r){ return fs.every(function(f){ var x=f.n.get(r); return x!=null && x!=='' && !isNaN(x) && (f.n.pct? x*100 : x)>=f.v; }); });
+    };
+  }
+  // Qualified: 3.1 PA per team game (502 in 162), or 161.1 IP in 162 games (a game's worth of innings minus 2/3), summed over the seasons in the row. 2020 had 60 games.
+  function qualNeed(seasons, kind){ return seasons.reduce(function(a,s){ var g=s===2020?60:162; return a+(kind==='pa'? Math.floor(3.1*g) : g-2/3-1e-6); },0); }
   var PICKER_HTML='<div class="picker hidden" id="picker"><div class="top"><input type="search" id="pickQ" placeholder="Find a column…"><button id="pickStats" type="button">Add all stats</button><button id="pickClear" type="button">Clear</button><button id="pickReset" type="button">Reset</button></div><h4>Player info</h4><div class="grid" id="pickInfo"></div><h4>Stats</h4><div class="grid" id="pickStat"></div></div>';
   function inputsNote(ctx){
     var names=ctx.feats.map(function(f){return f.key;}).join(', ');
@@ -136,6 +165,18 @@ var VPUI = (function(){
   }
   // columns: [{label, row}] (max 6); statCols: [{label,get,fmt}]; opts: {title, team, subtitle}
   function buildCardState(columns, statCols, opts){
+    // Several players: different seasons go in each name line; one shared season goes in the title.
+    var seasonRow=null, nm={}, se=columns.map(function(k){ var r=k.row||{}; nm[r.Name]=1; return String(r.SeasonLabel||r.Season||''); });
+    if(Object.keys(nm).length>1 && se.every(Boolean)){
+      var diff=se.some(function(s){ return s!==se[0]; }); opts=Object.assign({},opts);
+      if(diff){
+        var full=columns.map(function(k,i){ return k.label.indexOf(se[i])<0? k.label+' '+se[i] : k.label; });
+        if(columns.length>6 || full.some(function(l){ return l.length>22; })){ seasonRow=se; columns=columns.map(function(k,i){ return k.label.slice(-se[i].length-1)===' '+se[i]? Object.assign({},k,{label:k.label.slice(0,-se[i].length-1)}) : k; }); if(opts.subtitle==='Season') opts.subtitle='Player'; }
+        else { columns=columns.map(function(k,i){ return Object.assign({},k,{label:full[i]}); }); if(opts.subtitle==='Season') opts.subtitle='Name and Season'; }
+      }
+      else { columns=columns.map(function(k,i){ return k.label.slice(-se[i].length-1)===' '+se[i]? Object.assign({},k,{label:k.label.slice(0,-se[i].length-1)}) : k; });
+        if(opts.title && opts.title.indexOf(se[0])<0) opts.title=se[0]+' '+opts.title; if(opts.subtitle==='Season') opts.subtitle='Player'; }
+    }
     var ID=['Team','Pos','G','GS','PA','IP','IPt','Inn'], rk=function(c){ var i=ID.indexOf(c.label); return i<0? 99 : i; };
     statCols=statCols.map(function(c,i){ return [c,i]; }).sort(function(a,b){ return rk(a[0])-rk(b[0]) || a[1]-b[1]; }).map(function(x){ return x[0]; });
     var rows=statCols.map(function(c){
@@ -145,11 +186,13 @@ var VPUI = (function(){
       })};
     });
     var note='';
+    var addSeason=function(){ if(seasonRow) rows.unshift({label:'Season', labelHtml:'', isPctl:false, values:seasonRow.map(function(s){ return {value:s, rawstat:''}; })}); };
     if(opts.bub && typeof BUB!=='undefined'){
       var B=BUB.compute(Object.assign({cols:columns, stats:statCols}, opts.bub));
       rows.forEach(function(r,i){ r.values.forEach(function(v,j){ if(B.pct[i][j]!=null) v.pct=B.pct[i][j]; }); });
       note='';
     }
+    addSeason();
     return {version:1, note:note, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
       columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:cardColor(i), photo:null}; }), rows:rows};
   }
@@ -205,5 +248,5 @@ var VPUI = (function(){
     var mk=function(t,id,fn,on){ var x=document.createElement('button'); x.type='button'; x.className='btn secondary'; x.id=id; x.textContent=t; x.onclick=function(){ fn(); [].forEach.call(document.querySelectorAll('#tbl td.sel input'),function(c){ c.checked=on; }); }; return x; };
     b.after(mk('Select all','selAllBtn',all,true),mk('Select none','selNoneBtn',none,false));
   }
-  return {selectTools:selectTools, statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
+  return {qualNeed:qualNeed, StatFilter:StatFilter, selectTools:selectTools, statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
 })();

@@ -9,8 +9,8 @@ PER = [('BBE', 'bip', 'int', 'sum'), ('HR', 'hrs', 'int', 'sum'), ('EV', 'launch
 sc, meta = pd.DataFrame(index=a.index), []
 for lab, p in SPL.items():
     s = rd(p).reindex(a.index); ok = s.bip >= 5
-    sc[lab + ' BBE'] = s.bip.fillna(0); sc[lab + ' Share'] = s.bip.fillna(0) / a.bip.where(a.bip > 0); sc[lab + ' HR'] = s.hrs.fillna(0); sc[lab + ' HR%'] = (s.hrs / s.bip).where(ok)
-    meta += [(lab + ' BBE', 'int', 'sum'), (lab + ' Share', 'pct', 'wavg'), (lab + ' HR', 'int', 'sum'), (lab + ' HR%', 'pct', 'wavg')]
+    sc[lab + ' BBE'] = s.bip.fillna(0); sc[lab + '%' if lab != 'FB' else 'FB% (sc)'] = s.bip.fillna(0) / a.bip.where(a.bip > 0); sc[lab + ' HR'] = s.hrs.fillna(0); sc[lab + ' HR%'] = (s.hrs / s.bip).where(ok)
+    meta += [(lab + ' BBE', 'int', 'sum'), (lab + '%' if lab != 'FB' else 'FB% (sc)', 'pct', 'wavg'), (lab + ' HR', 'int', 'sum'), (lab + ' HR%', 'pct', 'wavg')]
     for nm, col, fmt, agg in PER[2:]:
         sc[lab + ' ' + nm] = (s[col] / (100 if nm == 'Barrel%' else 1)).where(ok); meta.append((lab + ' ' + nm, fmt, agg))
 g = pd.read_csv(fg, encoding='utf-8-sig', low_memory=False).drop_duplicates(['PlayerId', 'Season', 'Team']).set_index(['PlayerId', 'Season', 'Team'])

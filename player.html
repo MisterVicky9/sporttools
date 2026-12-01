@@ -51,18 +51,23 @@
     });
     var career=VP.aggregate(mine,CTX); career._k='total'; career.SeasonLabel='Career'; career.Team=''; career._career=true;
     if(ss && totals.length>1 && sub.length===mine.length) rows.push(career);
+    if(ss && totals.length>1 && sub.length===mine.length){
+      var tg={}; mine.forEach(function(r){ if(r.Team && r.Team!=='- - -') (tg[r.Team]=tg[r.Team]||[]).push(r); });
+      var tn=Object.keys(tg).sort(function(a,b){ return Math.min.apply(null,tg[a].map(function(r){return r.Season;}))-Math.min.apply(null,tg[b].map(function(r){return r.Season;})); });
+      if(tn.length>1) tn.forEach(function(k){ var t=VP.aggregate(tg[k],CTX), y=tg[k].map(function(r){return r.Season;}).filter(function(v,i,a){return a.indexOf(v)===i;}).length; t._k='total'; t._tm=true; t.Team=k; t.SeasonLabel=k+' ('+y+(y>1?' Yrs)':' Yr)'); rows.push(t); });
+    }
     tableRows=rows;
     cols=[
       {k:'Season',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},
-      {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}},
-      {k:'V',label:'Vicky P+',bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},
-      {k:'VE',label:'V ERA',bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}
+      {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career||r._tm?'':r.Team;}},
+      {k:'V',label:'Vicky P+',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},
+      {k:'VE',label:'V ERA',mark:function(r){return r.inc;},bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     cols[0].k='Name';  // sticky first column
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
     VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, seasons:SC.seasons, def:'V',
       pop:function(s){ return SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; }); }, wt:function(r){ return r.IPt; },
-      extra:[{k:'V',label:'Vicky P+',get:function(r){return r.V;},fmt:function(v){return String(Math.round(v));}}].concat(CTX.hasERA?[{k:'VE',label:'V ERA',get:function(r){return r.VE;},fmt:function(v){return v.toFixed(2);}}]:[])});
+      extra:[{k:'V',label:'Vicky P+',mark:function(r){return r.inc;},get:function(r){return r.V;},fmt:function(v){return String(Math.round(v));}}].concat(CTX.hasERA?[{k:'VE',label:'V ERA',mark:function(r){return r.inc;},get:function(r){return r.VE;},fmt:function(v){return v.toFixed(2);}}]:[])});
     $('status').textContent=''; sel=sel.filter(function(r){ return rows.indexOf(r)>=0; }); updCard();
   }
 

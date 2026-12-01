@@ -9,10 +9,10 @@ var HP=(function(){
     var groups={}; recs.forEach(function(r){ (groups[r.id+'|'+r.Season]=groups[r.id+'|'+r.Season]||[]).push(r); });
     var tot=Object.keys(groups).map(function(k){ var g=groups[k]; return {g:g, t:g.length===1?g[0]:combine(g)}; });
     var bySeason={}; tot.forEach(function(o){ (bySeason[o.t.Season]=bySeason[o.t.Season]||[]).push(o); });
-    var est={};
+    var inc={};
     Object.keys(bySeason).forEach(function(s){
       var list=bySeason[s], ref=list.filter(function(o){ return o.t.PA>=W.refPA; });
-      var st={}; est[s]=names.some(function(n){ return ref.filter(function(o){ return o.t.raw[ctx.idx[n]]!=null; }).length<ref.length/2; })?1:0;
+      var st={}; inc[s]=names.some(function(n){ return ref.filter(function(o){ return o.t.raw[ctx.idx[n]]!=null; }).length<ref.length/2; })?1:0;
       names.forEach(function(n){
         var v=ref.map(function(o){ return o.t.raw[ctx.idx[n]]; }).filter(function(x){ return x!=null; });
         var m=v.reduce(function(a,b){return a+b;},0)/v.length;
@@ -43,9 +43,9 @@ var HP=(function(){
     });
     var add=[{name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'},{name:'V wOBA Gap',kind:'stat',type:'num',fmt:'d3',agg:'wavg'}];   // gap = V wOBA minus wOBA: positive means production lags the process (breakout), negative means it is ahead (regression)
     if(ie!=null) add.push({name:'EV90+',kind:'stat',type:'num',fmt:'d1',agg:'wavg'});
-    add.push({name:'_vhEst',kind:'aux',type:'num',fmt:'d2',agg:'wavg'});   // 1 when the season lacks some Vicky H+ inputs (shown as italic with *)
+    add.push({name:'_vhInc',kind:'aux',type:'num',fmt:'d2',agg:'wavg'});   // 1 when the season has incomplete Vicky H+ inputs (shown as italic with *)
     add.forEach(function(c){ ctx.columns.push(c); ctx.idx[c.name]=ctx.columns.length-1; ctx.meta[c.name]=c; });
-    tot.forEach(function(o){ o.g.forEach(function(r){ var wo=o.t.raw[iw]; r.raw.push(o.V,o.VW,wo==null? null : o.VW-wo); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } r.raw.push(est[o.t.Season]); }); });
+    tot.forEach(function(o){ o.g.forEach(function(r){ var wo=o.t.raw[iw]; r.raw.push(o.V,o.VW,wo==null? null : o.VW-wo); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } r.raw.push(inc[o.t.Season]); }); });
     addIndexes(ctx,recs);
     return true;
   }
@@ -56,7 +56,7 @@ var HP=(function(){
     var list=[['wRC+','wRC+'],['EV90+','EV90+'],['Vicky H+','Vicky H+']].filter(function(d){ return d[0] in ctx.idx; }).map(function(d){ return {label:d[0],col:d[1]}; });
     ctx.columns.slice().forEach(function(c){
       var n=c.name, i=ctx.idx[n];
-      if(c.kind!=='stat' || c.type!=='num' || /[+-]$/.test(n) || /^(PA|G|Inn|V wOBA|Vicky|Lg Adj|Rep|RAR|Events|FB |HH FB|Pull FB|HH Pull FB)/.test(n) || n in ctx.idx && (n+'+') in ctx.idx) return;
+      if(c.kind!=='stat' || c.type!=='num' || /[+-]$/.test(n) || /^(PA|G|Inn|V wOBA|Vicky|Lg Adj|Rep|RAR|Events|FB |FB% \(sc\)|HH FB|Pull FB|HH Pull FB)/.test(n) || n in ctx.idx && (n+'+') in ctx.idx) return;
       var count=c.agg==='sum', pc=PFMAP[n], adj=function(r){
         var v=r.raw[i]; if(typeof v!=='number'||!isFinite(v)) return null; if(count) v=v/(r.raw[ip]||1);
         var f=pc? BUB.pf(r.Season,r.Team,pc) : null; return f? v/f : v; }, tot={}, ok=true;

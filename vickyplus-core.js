@@ -30,7 +30,7 @@ var VP = (function(){
     ctx.feats=FEATS.filter(function(f){
       if(!(f.key in idx)) return false;
       var n=0; for(var i=0;i<data.rows.length;i++) if(data.rows[i][idx[f.key]]!==null) n++;
-      return n>data.rows.length*0.5;
+      return n>data.rows.length*0.05;
     });
     if(ctx.feats.length<2) throw new Error('Not enough Vicky+ input columns in the data file.');
     ctx.full = ctx.feats.length===FEATS.length;
@@ -61,7 +61,7 @@ var VP = (function(){
   // ---------- aggregation ----------
   // Merge several rows of the same kind (stints, seasons, a whole team) into one row.
   function aggregate(group, ctx){
-    var n=group.length; if(n===1){ var g=group[0]; return {raw:g.raw, Season:g.Season, SeasonLabel:g.SeasonLabel, Name:g.Name, Team:g.Team, IP:g.IP, IPt:g.IPt, n:1, id:g.id, role:g.role, f:g.f, V:g.V, VE:g.VE, Cz:g.Cz, rows:group}; }
+    var n=group.length; if(n===1){ var g=group[0]; return {raw:g.raw, Season:g.Season, SeasonLabel:g.SeasonLabel, Name:g.Name, Team:g.Team, IP:g.IP, IPt:g.IPt, n:1, id:g.id, role:g.role, f:g.f, V:g.V, VE:g.VE, Cz:g.Cz, inc:g.inc, rows:group}; }
     var cols=ctx.columns, out=new Array(cols.length), W=0, i, j;
     group.forEach(function(r){ W+=r.IPt; });
     for(i=0;i<cols.length;i++){
@@ -84,6 +84,7 @@ var VP = (function(){
     var vs=0, vw=0, zs=0, es=0, ew=0; group.forEach(function(g){ if(g.V!==undefined){ vs+=g.V*g.IPt; zs+=g.Cz*g.IPt; vw+=g.IPt; } if(g.VE!=null){ es+=g.VE*g.IPt; ew+=g.IPt; } });
     if(vw>0){ r.V=vs/vw; r.Cz=zs/vw; }
     if(ew>0) r.VE=es/ew;
+    r.inc=group.some(function(g){ return g.inc; });
     return r;
   }
   function groupBy(recs,keyFn){
@@ -117,16 +118,17 @@ var VP = (function(){
       var rE=refT.map(eraOf).filter(function(x){ return x!==null; });
       lgE[s]= (ed>0 && rE.length>1)? {m:en/ed, s:sd(rE)} : null;
       lg[s]= den>0? (ctx.hasR? 9*num/den : num/den) : null;
-      var zs={};
+      var zs={}, inc=false;
       feats.forEach(function(f){
         var vals=[]; refT.forEach(function(t){ var v=t.f[f.key]; if(v!==null&&v!==undefined) vals.push(v*f.sign); });
+        if(vals.length<refT.length/2) inc=true;   // season lacks some Vicky P+ inputs (incomplete Vicky P+, shown italic with *)
         zs[f.key]= vals.length>1? {m:mean(vals), s:sd(vals)||1} : {m:0,s:1};
       });
       var comp=function(r){ var C=0; feats.forEach(function(f){ var v=r.f[f.key]; var z=(v===null||v===undefined)?0:(v*f.sign-zs[f.key].m)/zs[f.key].s; C+=z*f.w/wsum; }); return C; };
       var cv=refT.map(comp), cm=mean(cv), cs=sd(cv)||1;
       // 100 = IP-weighted league average (like wRC+ / FIP-): centre on the innings-weighted mean of every pitcher's season total
       var mw=0, ww=0; T.forEach(function(t){ mw+=((comp(t)-cm)/cs)*t.IPt; ww+=t.IPt; }); var mu=ww>0? mw/ww : 0;
-      var setV=function(r){ r.Cz=(comp(r)-cm)/cs-mu; r.V=100+20*r.Cz; r.VE=(lgE[s]&&lgE[s].s)? lgE[s].m-lgE[s].s*r.Cz : null; };
+      var setV=function(r){ r.Cz=(comp(r)-cm)/cs-mu; r.V=100+20*r.Cz; r.VE=(lgE[s]&&lgE[s].s)? lgE[s].m-lgE[s].s*r.Cz : null; r.inc=inc; };
       T.forEach(setV);
       S.forEach(setV);
     });
