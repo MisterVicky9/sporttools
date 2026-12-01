@@ -1203,7 +1203,7 @@ function makeRowBaseStat(){
     const badge = td.querySelector('.pctl-badge');
     const rawStat = td.querySelector('.pctl-rawstat');
     if(rawStat) td.dataset.rawstat = rawStat.textContent.trim();
-    const val = badge ? badge.textContent.trim() : '0';
+    const val = (rawStat && rawStat.textContent.trim()) || td.dataset.orig || td.dataset.rawstat || (badge ? badge.textContent.trim() : '0');
     td.innerHTML = '';
     td.contentEditable = 'true';
     td.textContent = val;
@@ -1231,7 +1231,7 @@ function toTable(){
     const tds = Array.from(tr.querySelectorAll('td[class^="col-c"]'));
     if(!tds.length) return;
     tr.classList.remove('pctl-row');
-    tds.forEach(td=>{ if(!td.querySelector('.pctl-wrap')) return; td.innerHTML = ''; td.contentEditable = 'true'; td.textContent = td.dataset.orig; });
+    tds.forEach(td=>{ if(!td.querySelector('.pctl-wrap')) return; const rs = td.querySelector('.pctl-rawstat'), v = (rs && rs.textContent.trim()) || td.dataset.orig || td.dataset.rawstat || '0'; td.innerHTML = ''; td.contentEditable = 'true'; td.textContent = v; });
   });
   updateBubUI(); scheduleScaleUpdate(); scheduleAutosave();
 }
