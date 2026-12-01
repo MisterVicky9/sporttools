@@ -118,3 +118,4 @@ input[type=number]{ min-width:84px; }
   .picker label{ padding:4px 0; }
 }
 @media (max-width:760px){ .panel .row{ gap:10px 12px; } .tablewrap{ -webkit-overflow-scrolling:touch; } }
+td.est{ font-style:italic; }

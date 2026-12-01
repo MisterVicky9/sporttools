@@ -10,6 +10,7 @@ var VPUI = (function(){
     var m=ctx.meta[name], i=ctx.idx[name];
     var col={k:'c:'+name, label:name, txt:m.type==='text', get:function(r){ return r.raw[i]; }, fmt:VP.fmtFor(m)};
     // WAR links to the WAR editor when the page provides VPUI.warHref(row) (single-season position player rows only)
+    if((name==='Vicky H+'||name==='V wOBA') && '_vhEst' in ctx.idx) col.mark=function(r){ return r.raw[ctx.idx._vhEst]>0; };
     if(name==='WAR') col.html=function(r,s){ var h=VPUI.warHref&&VPUI.warHref(r); return h? '<a class="warlink" href="'+esc(h)+'" title="Open in WAR editor">'+esc(s)+'</a>' : esc(s); };
     return col;
   }
@@ -34,7 +35,8 @@ var VPUI = (function(){
       o.cols.forEach(function(c){
         var v=c.get(r), s=c.fmt? c.fmt(v,r) : (v==null?'':v);
         s = c.html ? c.html(r,s) : esc(s);
-        h+='<td class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.bold?'key':'')+'">'+s+'</td>';
+        var mk=c.mark&&c.mark(r)&&s!=='';
+        h+='<td class="'+(c.txt?'txt ':'')+(c.k==='Name'?'name ':'')+(c.bold?'key ':'')+(mk?'est':'')+'">'+s+(mk?'*':'')+'</td>';
       });
       h+='</tr>';
     });

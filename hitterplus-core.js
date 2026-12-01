@@ -9,10 +9,10 @@ var HP=(function(){
     var groups={}; recs.forEach(function(r){ (groups[r.id+'|'+r.Season]=groups[r.id+'|'+r.Season]||[]).push(r); });
     var tot=Object.keys(groups).map(function(k){ var g=groups[k]; return {g:g, t:g.length===1?g[0]:combine(g)}; });
     var bySeason={}; tot.forEach(function(o){ (bySeason[o.t.Season]=bySeason[o.t.Season]||[]).push(o); });
-    var raw=[];
+    var est={};
     Object.keys(bySeason).forEach(function(s){
       var list=bySeason[s], ref=list.filter(function(o){ return o.t.PA>=W.refPA; });
-      var st={};
+      var st={}; est[s]=names.some(function(n){ return ref.filter(function(o){ return o.t.raw[ctx.idx[n]]!=null; }).length<ref.length/2; })?1:0;
       names.forEach(function(n){
         var v=ref.map(function(o){ return o.t.raw[ctx.idx[n]]; }).filter(function(x){ return x!=null; });
         var m=v.reduce(function(a,b){return a+b;},0)/v.length;
@@ -41,11 +41,11 @@ var HP=(function(){
         var z=o.c==null? 0 : (o.c-mu)/sd; o.V=100+20*z; o.VW=lg+sdw*z; o.mEV=ew? es/ew : null;
       });
     });
-    ctx.columns.push({name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'});
-    if(ie!=null){ ctx.columns.push({name:'EV90+',kind:'stat',type:'num',fmt:'d1',agg:'wavg'}); ctx.idx['EV90+']=ctx.columns.length-1; ctx.meta['EV90+']=ctx.columns[ctx.columns.length-1]; }
-    var nc=ctx.columns.length-(ie!=null?1:0);
-    ctx.idx['Vicky H+']=nc-2; ctx.idx['V wOBA']=nc-1; ctx.meta['Vicky H+']=ctx.columns[nc-2]; ctx.meta['V wOBA']=ctx.columns[nc-1];
-    tot.forEach(function(o){ o.g.forEach(function(r){ r.raw.push(o.V,o.VW); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } }); });
+    var add=[{name:'Vicky H+',kind:'stat',type:'num',fmt:'int',agg:'wavg'},{name:'V wOBA',kind:'stat',type:'num',fmt:'d3',agg:'wavg'}];
+    if(ie!=null) add.push({name:'EV90+',kind:'stat',type:'num',fmt:'d1',agg:'wavg'});
+    add.push({name:'_vhEst',kind:'aux',type:'num',fmt:'d2',agg:'wavg'});   // 1 when the season lacks some Vicky H+ inputs (shown as italic with *)
+    add.forEach(function(c){ ctx.columns.push(c); ctx.idx[c.name]=ctx.columns.length-1; ctx.meta[c.name]=c; });
+    tot.forEach(function(o){ o.g.forEach(function(r){ r.raw.push(o.V,o.VW); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } r.raw.push(est[o.t.Season]); }); });
     addIndexes(ctx,recs);
     return true;
   }
