@@ -3,6 +3,8 @@ var DEF_COLS=['Team','Pos','G','PA','Inn','Inn C','Inn 1B','Inn 2B','Inn 3B','In
 var LOADOUTS={
   pitchers:{
     'Default':['Team','IP','ERA','xERA','FIP','xFIP','K%','BB%','K-BB%','Barrel%','HardHit%','Stuff+','Pitching+','WAR'],
+    'Vicky P+':['Team','IP','ERA','xERA','FIP','xFIP','K-BB%','WAR'],
+    'Vicky P+ Inputs':['Team','IP','K-BB%','Stuff+','Pitching+','Z-Contact%','SwStr%','GB%'],
     'Breakout/Regression':['Team','IP','ERA','xERA','FIP','xFIP','Stuff+','Pitching+'],
     'Results':['Team','G','GS','IP','W','L','SV','ERA','FIP','xFIP','SIERA','ERA-','FIP-','WAR'],
     'Statcast':['Team','IP','xERA','EV','EV90','maxEV','Barrel%','HardHit%','vFA (pi)','Stuff+','Location+','Pitching+'],
@@ -11,6 +13,9 @@ var LOADOUTS={
   },
   hitters:{
     'Default':['Team','Pos','PA','wOBA','xwOBA','wRC+','BB%','K%','EV90','Barrel%','HardHit%','Vicky H+','V wOBA','WAR'],
+    'Vicky H+':['Team','Pos','PA','Vicky H+','V wOBA','V wOBA Gap','wOBA','xwOBA','wRC+','WAR'],
+    'Vicky H+ Inputs':['Team','Pos','PA','Vicky H+','EV90','O-Swing%','HH FB Share','BatSpd','Z-Swing%','FB EV','IdealAtkAng%'],
+    'Flyballs':['Team','Pos','PA','FB BBE','FB Share','FB EV','FB LA','FB Dist','FB HR','FB HR%','FB wOBA','HH FB Share','HH FB EV','HH FB HR%','Pull FB Share','Pull FB HR%','HH Pull FB Share','HH Pull FB HR'],
     'Breakout/Regression':['Team','Pos','PA','wOBA','V wOBA','V wOBA Gap','Vicky H+','xwOBA','wRC+','EV90'],
     'Results':['Team','Pos','G','PA','HR','R','RBI','SB','AVG','OBP','SLG','wOBA','wRC+','Off','BsR','Def','WAR'],
     'Statcast':['Team','Pos','PA','xwOBA','xBA','xSLG','EV','EV90','EV90+','maxEV','LA','Barrel%','HardHit%','BatSpd','BlastCon%','SqUpCon%','AtkAng'],

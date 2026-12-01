@@ -19,11 +19,20 @@
       <button class="btn secondary" id="colsBtn" type="button">Columns</button>
       <button class="btn" id="csvBtn" type="button">Download CSV</button>
       <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button>
+      <button class="btn secondary hidden" id="bbBtn" type="button">Batted ball detail</button>
     </div>
   </div>
   <div id="pickerHost"></div>
   <div class="status" id="status">Loading…</div>
   <div class="tablewrap"><table id="tbl"></table></div>
+  <div id="bbPanel" class="hidden" style="margin-top:16px">
+    <div class="row">
+      <label class="l" for="bbMode">View:</label>
+      <select id="bbMode"><option value="split">One split, every season</option><option value="season">One season, every split</option></select>
+      <select id="bbSplit"></select><select id="bbSeason"></select>
+    </div>
+    <div class="tablewrap"><table id="bbTbl"></table></div>
+  </div>
   <div id="chartHost" style="margin-top:16px"></div>
 </div>
 
@@ -75,6 +84,35 @@
       POP={}; Object.keys(m).forEach(function(k){ var g=m[k], t=g.length===1?g[0]:combine(g); if(t.PA>=100) (POP[t.Season]=POP[t.Season]||[]).push(t); }); }
     return POP[s]||[];
   }
+  var BB_SPLITS=['All','FB','HH FB','Pull FB','HH Pull FB'], BB_NAMES={All:'All batted balls',FB:'Flyballs','HH FB':'Hard-hit flyballs','Pull FB':'Pulled flyballs','HH Pull FB':'Hard-hit pulled flyballs'};
+  var BB_MET=['BBE','Share','HR','HR%','EV','LA','Dist','Barrel%','wOBA','xwOBA','SLG','xSLG'], BB_ALL={BBE:'Events',HR:'HR',EV:'EV',LA:'LA','Barrel%':'Barrel%'};
+  function bbCell(rec,sp,m){ var n=sp==='All'? BB_ALL[m] : sp+' '+m; return n? val(rec,n) : null; }
+  function bbSeasonRecs(){
+    var by={}; mine.forEach(function(r){ (by[r.Season]=by[r.Season]||[]).push(r); });
+    var out=Object.keys(by).map(Number).sort().map(function(s){ var g=by[s], t=g.length===1?g[0]:combine(g); return {label:String(s), rec:t}; });
+    if(out.length>1){ var c=combine(mine); out.push({label:'Career', rec:c}); }
+    return out;
+  }
+  function bbRender(){
+    var mode=$('bbMode').value, recs=bbSeasonRecs(), rows;
+    $('bbSplit').classList.toggle('hidden',mode!=='split'); $('bbSeason').classList.toggle('hidden',mode!=='season');
+    if(mode==='split'){ var sp=$('bbSplit').value; rows=recs.map(function(x){ return {label:x.label, rec:x.rec, sp:sp}; }); }
+    else { var rc=recs.filter(function(x){ return x.label===$('bbSeason').value; })[0]||recs[recs.length-1]; rows=BB_SPLITS.map(function(sp){ return {label:BB_NAMES[sp], rec:rc.rec, sp:sp}; }); }
+    var c=[{k:'L',label:mode==='split'?'Season':'Split',txt:true,sortable:false,get:function(r){return r.label;}}].concat(BB_MET.map(function(m){
+      return {k:m,label:m==='BBE'?'BBE':m,sortable:false,get:function(r){ return bbCell(r.rec,r.sp,m); },fmt:VP.fmtFor(CTX.meta['FB '+m])};
+    }));
+    VPUI.drawTable({el:$('bbTbl'),cols:c,rows:rows,rank:false});
+  }
+  function bbInit(){
+    if(!('FB BBE' in CTX.idx)) return;
+    $('bbSplit').innerHTML=BB_SPLITS.map(function(s){ return '<option value="'+s+'">'+BB_NAMES[s]+'</option>'; }).join('');
+    $('bbSplit').value='FB';
+    $('bbSeason').innerHTML=bbSeasonRecs().map(function(x){ return '<option>'+x.label+'</option>'; }).reverse().join('');
+    $('bbSeason').selectedIndex=0;
+    $('bbBtn').classList.remove('hidden');
+    $('bbBtn').addEventListener('click',function(){ var p=$('bbPanel'); p.classList.toggle('hidden'); $('bbBtn').classList.toggle('secondary',p.classList.contains('hidden')); if(!p.classList.contains('hidden')) bbRender(); });
+    ['bbMode','bbSplit','bbSeason'].forEach(function(i){ $(i).addEventListener('input',bbRender); });
+  }
   var sel=[];
   function selIdx(r){ return sel.indexOf(r); }
   function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+')'; $('cardBtn').disabled=!sel.length; }
@@ -124,7 +162,7 @@
       var cc=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
       VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name';}), {title:mine[0].Name, team:VPUI.teamName(last.Team), subtitle:'Season', bub:{kind:'hit', ctx:CTX, poolFor:popFor, ownFor:function(s){ var g=mine.filter(function(r){return r.Season===s;}); return g.length? combine(g) : null; }, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.grp||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
     });
-    render();
+    render(); bbInit();
   }).catch(function(e){ $('status').className='status err'; $('status').textContent=(location.protocol==='file:'?'Open this page from the website (or a local server). ':'')+e.message; });
 })();
 </script>

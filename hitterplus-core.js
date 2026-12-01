@@ -56,7 +56,7 @@ var HP=(function(){
     var list=[['wRC+','wRC+'],['EV90+','EV90+'],['Vicky H+','Vicky H+']].filter(function(d){ return d[0] in ctx.idx; }).map(function(d){ return {label:d[0],col:d[1]}; });
     ctx.columns.slice().forEach(function(c){
       var n=c.name, i=ctx.idx[n];
-      if(c.kind!=='stat' || c.type!=='num' || /[+-]$/.test(n) || /^(PA|G|Inn|V wOBA|Vicky|Lg Adj|Rep|RAR|Events)/.test(n) || n in ctx.idx && (n+'+') in ctx.idx) return;
+      if(c.kind!=='stat' || c.type!=='num' || /[+-]$/.test(n) || /^(PA|G|Inn|V wOBA|Vicky|Lg Adj|Rep|RAR|Events|FB |HH FB|Pull FB|HH Pull FB)/.test(n) || n in ctx.idx && (n+'+') in ctx.idx) return;
       var count=c.agg==='sum', pc=PFMAP[n], adj=function(r){
         var v=r.raw[i]; if(typeof v!=='number'||!isFinite(v)) return null; if(count) v=v/(r.raw[ip]||1);
         var f=pc? BUB.pf(r.Season,r.Team,pc) : null; return f? v/f : v; }, tot={}, ok=true;
