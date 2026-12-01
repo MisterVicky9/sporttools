@@ -18,7 +18,7 @@
     <div class="row">
       <button class="btn secondary" id="colsBtn" type="button">Columns</button>
       <button class="btn" id="csvBtn" type="button">Download CSV</button>
-      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button>
+      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button>
     </div>
   </div>
   <div id="pickerHost"></div>
@@ -77,7 +77,7 @@
   }
   var sel=[];
   function selIdx(r){ return sel.indexOf(r); }
-  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length; document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; }); }
+  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+')'; $('cardBtn').disabled=!sel.length; }
   function render(){
     var split=true, rows=[], bySeason={}, sub=mine, ss=true;
     sub.forEach(function(r){ (bySeason[r.Season]=bySeason[r.Season]||[]).push(r); });
@@ -98,7 +98,7 @@
       {k:'Name',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},
       {k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
-    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(r){return sel.length>=6 && selIdx(r)<0;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
+    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
     VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, pop:popFor, wt:function(r){ return r.PA; }, seasons:Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), def:'c:'+METRIC});
     $('status').textContent=''; sel=sel.filter(function(r){ return rows.indexOf(r)>=0; }); updCard();
   }
@@ -117,7 +117,8 @@
     var career=combine(mine), cm=val(career,METRIC);
     $('pname').textContent=mine[0].Name; document.title=mine[0].Name+' – Position Players';
     $('pmeta').textContent=(last.Team?last.Team+' · ':'')+(lo===hi?lo:lo+'–'+hi)+' · '+Math.round(career.PA)+' PA in the data'+(cm!=null?' · career '+METRIC+' '+(METRIC==='WAR'?cm.toFixed(1):Math.round(cm)):'');
-    $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0&&sel.length<6) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
+    VPUI.selectTools(function(){ sel=tableRows.slice(); updCard(); },function(){ sel=[]; updCard(); });
+    $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
     $('csvBtn').addEventListener('click',function(){ VPUI.downloadCSV(cols,tableRows,'player_'+mine[0].Name.replace(/\W+/g,'_')+'.csv',false); });
     $('cardBtn').addEventListener('click',function(){
       var cc=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });

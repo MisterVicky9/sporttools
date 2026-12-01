@@ -29,7 +29,7 @@
     <div class="row">
       <button class="btn secondary" id="colsBtn" type="button">Columns</button>
       <button class="btn" id="csvBtn" type="button">Download CSV</button>
-      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button>
+      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button>
       <button class="btn secondary" id="clearBtn" type="button">Clear all</button>
     </div>
   </div>
@@ -106,14 +106,14 @@
     var p=new URLSearchParams(); p.set('t',T); if(entries.length) p.set('e',entries.map(function(e){return e.id+'.'+e.s;}).join(','));
     try{ history.replaceState(null,'','?'+p.toString()); }catch(x){}
   }
-  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length; document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; }); }
+  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+')'; $('cardBtn').disabled=!sel.length; }
   function render(){
     rows=entries.map(build).filter(Boolean);
     $('chips').innerHTML=entries.map(function(e,i){ var r=rows[i]; return '<button type="button" class="btn secondary" data-i="'+i+'">'+esc((r?r.Name:e.id)+' '+e.s)+' &times;</button>'; }).join('');
     cols=[{k:'Name',label:'Player',txt:true,sortable:false,get:function(r){return r.Name;}},{k:'Season',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},{k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}]
       .concat(A.extra).concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     if(!rows.length){ $('tbl').innerHTML=''; $('status').textContent='Search for a player, pick a season and add them. Add as many as you like.'; }
-    else { $('status').textContent=''; VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return sel.indexOf(r._e)>=0;}, off:function(r){return sel.length>=6 && sel.indexOf(r._e)<0;}}}); }
+    else { $('status').textContent=''; VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return sel.indexOf(r._e)>=0;}, off:function(){return false;}}}); }
     sel=sel.filter(function(e){ return entries.indexOf(e)>=0; }); updCard(); sync();
   }
   function add(id,s){ if(entries.some(function(e){return e.id===id&&e.s===s;})) return; entries.push({id:id,s:s}); }
@@ -143,7 +143,8 @@
   $('allBtn').onclick=function(){ seasonsOf(pick).forEach(function(y){ add(pick,String(y)); }); render(); };
   $('clearBtn').onclick=function(){ entries=[]; sel=[]; render(); };
   $('chips').onclick=function(e){ var b=e.target.closest('button[data-i]'); if(!b) return; entries.splice(+b.dataset.i,1); render(); };
-  $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var en=rows[parseInt(i)]._e, k=sel.indexOf(en); if(e.target.checked&&k<0&&sel.length<6) sel.push(en); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
+  VPUI.selectTools(function(){ sel=rows.map(function(r){return r._e;}); updCard(); },function(){ sel=[]; updCard(); });
+  $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var en=rows[parseInt(i)]._e, k=sel.indexOf(en); if(e.target.checked&&k<0) sel.push(en); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
   $('csvBtn').onclick=function(){ VPUI.downloadCSV(cols,rows,'comparison.csv',false); };
   $('cardBtn').onclick=function(){
     var chosen=rows.filter(function(r){ return sel.indexOf(r._e)>=0; }), same=chosen.every(function(r){return r.id===chosen[0].id;});

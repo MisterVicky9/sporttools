@@ -37,7 +37,7 @@
     </div>
   </div>
 
-  <div class="actions"><button class="btn secondary" id="colsBtn" type="button">Columns</button><button class="btn" id="csvBtn" type="button">Download CSV</button><button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button></div>
+  <div class="actions"><button class="btn secondary" id="colsBtn" type="button">Columns</button><button class="btn" id="csvBtn" type="button">Download CSV</button><button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button></div>
   <div id="pickerHost"></div>
   <div class="status" id="status">Loading…</div>
   <div class="tablewrap"><table id="tbl"></table></div>
@@ -145,8 +145,7 @@
   }
   function selIdx(r){ var k=(r.id+'|'+r.SeasonLabel+'|'+r.Team); for(var i=0;i<sel.length;i++){ var q=sel[i]; if((q.id+'|'+q.SeasonLabel+'|'+q.Team)===k) return i; } return -1; }
   function updCard(){
-    $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length;
-    document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; });
+    $('cardBtn').textContent='Build Stat Card ('+sel.length+')'; $('cardBtn').disabled=!sel.length;
   }
   function buildCard(){
     var bo=opts();
@@ -168,7 +167,7 @@
     if(!col){ sortKey=(cols.some(function(c){return c.k==='c:wRC+';})?'c:wRC+':(cols.some(function(c){return c.k==='c:WAR';})?'c:WAR':(cols.some(function(c){return c.k==='c:Vicky H+';})?'c:Vicky H+':'Name'))); sortDir=sortKey==='Name'?'asc':'desc'; col=cols.filter(function(c){return c.k===sortKey;})[0]; }
     var list=VPUI.sortRows(rowsFor(o),col,sortDir); shownRows=list; var top=list.slice(0,limit);
     VPUI.drawTable({el:$('tbl'),cols:cols,rows:top,sortKey:sortKey,sortDir:sortDir,rank:true,
-      check:{on:function(r){return selIdx(r)>=0;}, off:function(r){return sel.length>=6 && selIdx(r)<0;}},
+      check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},
       onSort:function(k){ var c=cols.filter(function(x){return x.k===k;})[0];
         if(sortKey===k) sortDir=sortDir==='asc'?'desc':'asc'; else { sortKey=k; sortDir=c.txt?'asc':'desc'; } render(); }});
     $('status').className='status';
@@ -204,10 +203,11 @@
       var t=e.target.getAttribute && e.target.getAttribute('data-team'); if(!t) return;
       e.preventDefault(); $('team').value=t; setMode('player'); $('team').value=t; render();
     });
+    VPUI.selectTools(function(){ sel=shownRows.slice(); updCard(); },function(){ sel=[]; updCard(); });
     $('tbl').addEventListener('change',function(e){
       var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return;
       var r=shownRows[parseInt(i)], k=selIdx(r);
-      if(e.target.checked&&k<0&&sel.length<6) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1);
+      if(e.target.checked&&k<0) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1);
       updCard();
     });
     render();

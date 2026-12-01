@@ -18,7 +18,7 @@
     <div class="row">
       <button class="btn secondary" id="colsBtn" type="button">Columns</button>
       <button class="btn" id="csvBtn" type="button">Download CSV</button>
-      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button>
+      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0)</button>
     </div>
   </div>
   <div id="pickerHost"></div>
@@ -40,7 +40,7 @@
 
   var sel=[];
   function selIdx(r){ return sel.indexOf(r); }
-  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length; document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; }); }
+  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+')'; $('cardBtn').disabled=!sel.length; }
   function render(){
     var split=true, rows=[], sub=mine, ss=true, seasons=VP.groupBy(sub,function(r){return r.Season;});
     var totals=seasons.map(function(g){ return VP.aggregate(g,CTX); }).sort(function(a,b){return a.Season-b.Season;}), per=totals;
@@ -59,7 +59,7 @@
       {k:'VE',label:'V ERA',bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}
     ].concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
     cols[0].k='Name';  // sticky first column
-    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(r){return sel.length>=6 && selIdx(r)<0;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
+    VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return selIdx(r)>=0;}, off:function(){return false;}},rowClass:function(r){return r._k==='stint'?'stint':'total';}});
     VPUI.statChart({host:$('chartHost'), ctx:CTX, rows:per, seasons:SC.seasons, def:'V',
       pop:function(s){ return SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; }); }, wt:function(r){ return r.IPt; },
       extra:[{k:'V',label:'Vicky P+',get:function(r){return r.V;},fmt:function(v){return String(Math.round(v));}}].concat(CTX.hasERA?[{k:'VE',label:'V ERA',get:function(r){return r.VE;},fmt:function(v){return v.toFixed(2);}}]:[])});
@@ -78,7 +78,8 @@
     $('pname').textContent=mine[0].Name; document.title=mine[0].Name+' – Vicky+';
     var career=VP.aggregate(mine,CTX);
     $('pmeta').textContent=(last.Team?last.Team+' · ':'')+(lo===hi?lo:lo+'–'+hi)+' · '+career.IP+' IP in the data · career Vicky+ '+Math.round(career.V);
-    $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0&&sel.length<6) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
+    VPUI.selectTools(function(){ sel=tableRows.slice(); updCard(); },function(){ sel=[]; updCard(); });
+    $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var r=tableRows[parseInt(i)], k=selIdx(r); if(e.target.checked&&k<0) sel.push(r); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
     $('cardBtn').addEventListener('click',function(){
       var colsC=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
       var stat=cols.filter(function(c){return c.k!=='Name';});

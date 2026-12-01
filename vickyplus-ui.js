@@ -124,7 +124,8 @@ var VPUI = (function(){
 
   // ---- Stat card handoff (opens statcard.html with a prebuilt card) ----
   var MLB_NAMES={ARI:'Arizona Diamondbacks',ATL:'Atlanta Braves',BAL:'Baltimore Orioles',BOS:'Boston Red Sox',CHC:'Chicago Cubs',CHW:'Chicago White Sox',CWS:'Chicago White Sox',CIN:'Cincinnati Reds',CLE:'Cleveland Guardians',COL:'Colorado Rockies',DET:'Detroit Tigers',HOU:'Houston Astros',KCR:'Kansas City Royals',KC:'Kansas City Royals',LAA:'Los Angeles Angels',LAD:'Los Angeles Dodgers',MIA:'Miami Marlins',MIL:'Milwaukee Brewers',MIN:'Minnesota Twins',NYM:'New York Mets',NYY:'New York Yankees',OAK:'Oakland Athletics',ATH:'Oakland Athletics',PHI:'Philadelphia Phillies',PIT:'Pittsburgh Pirates',SDP:'San Diego Padres',SD:'San Diego Padres',SEA:'Seattle Mariners',SFG:'San Francisco Giants',SF:'San Francisco Giants',STL:'St. Louis Cardinals',TBR:'Tampa Bay Rays',TB:'Tampa Bay Rays',TEX:'Texas Rangers',TOR:'Toronto Blue Jays',WSN:'Washington Nationals',WSH:'Washington Nationals'};
-  var CARD_COLORS=['#111111','#A71930','#5A5A5A','#1A5FB4','#2E7D32','#6A1B9A'];
+  var CARD_COLORS=['#111111','#A71930','#5A5A5A','#1A5FB4','#2E7D32','#6A1B9A','#B26A00','#00796B'];
+  function cardColor(i){ if(CARD_COLORS[i]) return CARD_COLORS[i]; var h=((i-8)*137.508)%360,l=0.36,a=0.6*Math.min(l,1-l),f=function(k){ var q=(k+h/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(q-3,9-q,1)))).toString(16).padStart(2,'0'); }; return '#'+f(0)+f(8)+f(4); }
   function teamName(s){
     if(!s) return '';
     var t=String(s).split(/[^A-Za-z]+/);
@@ -133,7 +134,6 @@ var VPUI = (function(){
   }
   // columns: [{label, row}] (max 6); statCols: [{label,get,fmt}]; opts: {title, team, subtitle}
   function buildCardState(columns, statCols, opts){
-    columns=columns.slice(0,6);
     var ID=['Team','Pos','G','GS','PA','IP','IPt','Inn'], rk=function(c){ var i=ID.indexOf(c.label); return i<0? 99 : i; };
     statCols=statCols.map(function(c,i){ return [c,i]; }).sort(function(a,b){ return rk(a[0])-rk(b[0]) || a[1]-b[1]; }).map(function(x){ return x[0]; });
     var rows=statCols.map(function(c){
@@ -149,10 +149,11 @@ var VPUI = (function(){
       note='';
     }
     return {version:1, note:note, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
-      columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:CARD_COLORS[i]||'#333333', photo:null}; }), rows:rows};
+      columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:cardColor(i), photo:null}; }), rows:rows};
   }
   function launchCard(state){
     var b=btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    if(b.length>6000){ try{ localStorage.setItem('vp_handoff',JSON.stringify(state)); location.href='statcard.html#vpls'; return; }catch(e){} }
     location.href='statcard.html#vp='+b;
   }
 
@@ -197,5 +198,10 @@ var VPUI = (function(){
     o.host.querySelector('.chartlg').onchange=function(){ showLg=this.checked; lsSet('vp_chart_lg',showLg?'1':'0'); draw(); };
     draw();
   }
-  return {statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
+  function selectTools(all,none){
+    var b=$('cardBtn'); if(!b||$('selAllBtn')) return;
+    var mk=function(t,id,fn,on){ var x=document.createElement('button'); x.type='button'; x.className='btn secondary'; x.id=id; x.textContent=t; x.onclick=function(){ fn(); [].forEach.call(document.querySelectorAll('#tbl td.sel input'),function(c){ c.checked=on; }); }; return x; };
+    b.after(mk('Select all','selAllBtn',all,true),mk('Select none','selNoneBtn',none,false));
+  }
+  return {selectTools:selectTools, statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
 })();

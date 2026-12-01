@@ -110,6 +110,12 @@
     min-width:0;
   }
   .accent-strip{ height:9px; background:var(--accent); }
+  #card[data-d="2"] thead td{ font-size:14px; padding:12px 4px; } #card[data-d="2"] tbody td{ font-size:14px; padding:11px 4px; } #card[data-d="2"] .pctl-rawstat{ font-size:12px; min-width:32px; }
+  #card[data-d="3"] thead td{ font-size:12px; padding:10px 3px; } #card[data-d="3"] tbody td{ font-size:12px; padding:9px 3px; } #card[data-d="3"] .col-thumb{ display:none; } #card[data-d="3"] .pctl-rawstat{ font-size:11px; min-width:0; }
+  #card[data-d="4"] thead td{ font-size:10.5px; padding:8px 2px; } #card[data-d="4"] tbody td{ font-size:10.5px; padding:8px 2px; } #card[data-d="4"] .col-thumb{ display:none; } #card[data-d="4"] .pctl-rawstat{ font-size:10px; min-width:0; }
+  #card[data-d="3"] .pctl-wrap, #card[data-d="4"] .pctl-wrap{ flex-direction:column; gap:2px; padding:4px 3px; }
+  #card[data-d="3"] .pctl-track, #card[data-d="4"] .pctl-track{ width:100%; flex:none; height:22px; margin:0; }
+  #card[data-d="3"] .pctl-badge, #card[data-d="4"] .pctl-badge{ width:22px; height:22px; font-size:11px; }
   .photo-frame{
     flex-shrink:0;
     cursor:pointer;
@@ -888,11 +894,23 @@ function setColColor(n, value){
   document.documentElement.style.setProperty('--col'+n, value);
 }
 
+function colColor(n){
+  if(colorPalette[n-1]) return colorPalette[n-1];
+  const h = ((n-9) * 137.508) % 360, l = 0.36, a = 0.6 * Math.min(l, 1-l);
+  const f = k => { const q = (k + h/30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(q-3, 9-q, 1)))).toString(16).padStart(2,'0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+function ensureColCss(n){
+  if(n <= 8 || document.getElementById('cc'+n)) return;
+  const st = document.createElement('style'); st.id = 'cc'+n;
+  st.textContent = `tbody td.col-c${n}{color:var(--col${n})} thead td.col-c${n}{background:var(--col${n}-bg,#0f0f0f);color:var(--col${n}-fg,#fff);border-bottom:6px solid var(--col${n}-accent,#0f0f0f)}`;
+  document.head.appendChild(st);
+}
 function addColumn(){
-  if(colCount >= 8){ alert('Maximum of 8 columns.'); return; }
   colCount += 1;
   const n = colCount;
-  const color = colorPalette[n-1] || '#333333';
+  const color = colColor(n);
+  ensureColCss(n);
 
   const headerRow = document.getElementById('headerRow');
   const ctrlCell = headerRow.querySelector('.row-ctrl-col');
@@ -1631,7 +1649,10 @@ function exportPNG(){
   const undoRatio = applyRatioLayout(card);
   const restoreLook = ()=>{ undoRatio(); card.style.boxShadow = prevShadow; card.style.width = prevWidth; };
 
-  html2canvas(card, {scale:2, backgroundColor:null}).then(canvas=>{
+  const ew = card.scrollWidth + 8, eh = card.offsetHeight, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const exScale = Math.min(2, 16000 / Math.max(ew, eh), Math.sqrt((ios ? 16e6 : 200e6) / (ew * eh)));
+  if(exScale < 0.2){ restoreLook(); card.style.transform = prevTransform; noExportEls.forEach(el=> el.style.visibility = 'visible'); ctrlCols.forEach(el=> el.style.display = ''); alert('This card is too large to export as one image. Remove some columns or rows, or split it into two cards.'); return; }
+  html2canvas(card, {scale:exScale, backgroundColor:null}).then(canvas=>{
     restoreLook();
     card.style.transform = prevTransform;
     noExportEls.forEach(el=> el.style.visibility = 'visible');
@@ -1654,7 +1675,8 @@ const CARD_NATIVE_WIDTH = 920;
 // scale card to fit screen
 function updateCardScale(){
   cardEl.style.width = CARD_NATIVE_WIDTH + 'px';
-  const MIN_COL = 150, nCols = Math.max(1, getActiveColumnCount());
+  const nCols = Math.max(1, getActiveColumnCount()), dn = nCols<=8?'':nCols<=14?'2':nCols<=28?'3':'4', MIN_COL = {'':150,'2':118,'3':92,'4':74}[dn];
+  if(dn) cardEl.dataset.d = dn; else delete cardEl.dataset.d;
   let nativeW = Math.max(CARD_NATIVE_WIDTH, 128 + nCols * MIN_COL + 34 + 8, cardEl.scrollWidth + 8);
   if(cardEl.classList.contains('draft-view')) nativeW = Math.max(CARD_NATIVE_WIDTH, 94 + Math.max(1, draftCols) * 340);
   cardEl.style.width = nativeW + 'px';
@@ -2123,11 +2145,12 @@ if(!EMBED) loadAutosave();
 // Card sent from the Vicky+ leaderboards / player pages (statcard.html#vp=...).
 // The previous autosave is kept under a _backup key before being replaced.
 (function loadHandoff(){
-  const m = /[#&]vp=([^&]+)/.exec(location.hash);
-  if(!m) return;
+  const m = /[#&]vp=([^&]+)/.exec(location.hash), big = /[#&]vpls\b/.test(location.hash);
+  if(!m && !big) return;
   try{
-    const b = m[1].replace(/-/g,'+').replace(/_/g,'/');
-    const state = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length+3)%4)))));
+    let state;
+    if(big){ state = JSON.parse(localStorage.getItem('vp_handoff')); localStorage.removeItem('vp_handoff'); }
+    else { const b = m[1].replace(/-/g,'+').replace(/_/g,'/'); state = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length+3)%4))))); }
     try{ const prev = localStorage.getItem(AUTOSAVE_KEY); if(prev) localStorage.setItem(AUTOSAVE_KEY + '_backup', prev); }catch(e){}
     (state.columns||[]).forEach(c=>{ c.fromTeam = true; });
     restoreCard(state);
