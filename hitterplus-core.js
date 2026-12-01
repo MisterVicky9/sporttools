@@ -46,7 +46,28 @@ var HP=(function(){
     var nc=ctx.columns.length-(ie!=null?1:0);
     ctx.idx['Vicky H+']=nc-2; ctx.idx['V wOBA']=nc-1; ctx.meta['Vicky H+']=ctx.columns[nc-2]; ctx.meta['V wOBA']=ctx.columns[nc-1];
     tot.forEach(function(o){ o.g.forEach(function(r){ r.raw.push(o.V,o.VW); if(ie!=null){ var e=r.raw[ie]; r.raw.push(e!=null&&o.mEV? 100*e/o.mEV : null); } }); });
+    addIndexes(ctx,recs);
     return true;
+  }
+  var PFMAP={'K%':'SO','BB%':'BB','HR':'HR','GB%':'GB','FB%':'FB','LD%':'LD','IFFB%':'IFFB','R':'BASIC','RBI':'BASIC'};
+  // Every numeric stat with a positive league average gets a "<stat>+" column: 100 * (stat / park factor) / league average of the same season. Counting stats are used per PA.
+  function addIndexes(ctx,recs){
+    var ip=ctx.idx.PA; if(ip==null) return;
+    var list=[['wRC+','wRC+'],['EV90+','EV90+'],['Vicky H+','Vicky H+']].filter(function(d){ return d[0] in ctx.idx; }).map(function(d){ return {label:d[0],col:d[1]}; });
+    ctx.columns.slice().forEach(function(c){
+      var n=c.name, i=ctx.idx[n];
+      if(c.kind!=='stat' || c.type!=='num' || /[+-]$/.test(n) || /^(PA|G|Inn|V wOBA|Vicky|Lg Adj|Rep|RAR|Events)/.test(n) || n in ctx.idx && (n+'+') in ctx.idx) return;
+      var count=c.agg==='sum', pc=PFMAP[n], adj=function(r){
+        var v=r.raw[i]; if(typeof v!=='number'||!isFinite(v)) return null; if(count) v=v/(r.raw[ip]||1);
+        var f=pc? BUB.pf(r.Season,r.Team,pc) : null; return f? v/f : v; }, tot={}, ok=true;
+      recs.forEach(function(r){ var v=adj(r), w=r.PA; if(v==null||!w) return; var t=tot[r.Season]=tot[r.Season]||{s:0,w:0}; t.s+=v*w; t.w+=w; });
+      Object.keys(tot).forEach(function(s){ if(!(tot[s].s>0)) ok=false; });
+      if(!ok || !Object.keys(tot).length) return;
+      var col={name:n+'+',kind:'stat',type:'num',fmt:'int',agg:'wavg',adj:true};
+      ctx.columns.push(col); ctx.idx[col.name]=ctx.columns.length-1; ctx.meta[col.name]=col; list.push({label:n,col:col.name});
+      recs.forEach(function(r){ var v=adj(r), t=tot[r.Season]; r.raw.push(v!=null&&t? 100*v/(t.s/t.w) : null); });
+    });
+    ctx.adjList=list;
   }
   return {fetchWeights:fetchWeights, attach:attach};
 })();

@@ -180,10 +180,10 @@
 
   VP.fetchData('hitters-data.json').then(function(data){
     load(data);
-    return HP.fetchWeights('hitter-vplus.json').then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
+    return BUB.load().then(function(){ return HP.fetchWeights('hitter-vplus.json'); }).then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
   }).then(function(){
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
+    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, adj:true, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=Array.from(new Set(RECS.map(function(r){return r.Season;}))).sort(), ys=seasons.slice().reverse();
     var opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
     var teams=Array.from(new Set(RECS.map(function(r){return r.Team;}))).filter(function(t){return t && t!=='- - -';}).sort();

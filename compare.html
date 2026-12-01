@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Players</title>
+<link rel="stylesheet" href="vickyplus.css">
+<link rel="stylesheet" href="theme.css">
+<script src="site.js"></script>
+<style>
+.srch{position:relative}.srch .res{display:none;position:absolute;left:0;top:100%;min-width:280px;max-height:50vh;overflow:auto;background:#fff;border:1.5px solid var(--blue-dark,#27646B);z-index:50}.srch .res.on{display:block}
+.srch .res a{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;color:#1a1a1a;text-decoration:none;cursor:pointer}.srch .res a:hover,.srch .res a.sel{background:var(--blue-tint,#E8F4F6)}.srch .res small{color:#5F7479}
+#chips button{margin:0 6px 6px 0}
+</style>
+</head>
+<body>
+<div class="page-nav"><a href="hitters.html">&larr; Leaderboards</a></div>
+<h2 class="pagetitle">Compare Players</h2>
+<div class="loadouts" id="typeBar"><span>Players</span><button type="button" data-t="h">Position Players</button><button type="button" data-t="p">Pitchers</button></div>
+<div class="card">
+  <div class="panel">
+    <div class="row">
+      <div class="srch"><input type="search" id="q" placeholder="Search a player, e.g. Stanton 2017" autocomplete="off"><div class="res" id="res"></div></div>
+      <select id="ssn" disabled></select>
+      <button class="btn" id="addBtn" type="button" disabled>Add</button>
+      <button class="btn secondary" id="allBtn" type="button" disabled>Add every season</button>
+    </div>
+    <div class="row" id="chips"></div>
+    <div class="row">
+      <button class="btn secondary" id="colsBtn" type="button">Columns</button>
+      <button class="btn" id="csvBtn" type="button">Download CSV</button>
+      <button class="btn" id="cardBtn" type="button" disabled>Build Stat Card (0/6)</button>
+      <button class="btn secondary" id="clearBtn" type="button">Clear all</button>
+    </div>
+  </div>
+  <div id="pickerHost"></div>
+  <div class="status" id="status">Loading&hellip;</div>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</div>
+<script src="vickyplus-core.js"></script>
+<script src="vickyplus-ui.js"></script>
+<script src="bubbles.js"></script>
+<script src="hitterplus-core.js"></script>
+<script src="loadouts.js"></script>
+<script>
+(function(){
+  var $=VPUI.$, esc=VPUI.esc, Q=new URLSearchParams(location.search), T=Q.get('t')==='p'?'p':'h';
+  var CTX, RECS=[], SC, PK, A, cols=[], rows=[], entries=[], sel=[], PL=[], pick=null;
+  [].forEach.call(document.querySelectorAll('#typeBar button'),function(b){ b.classList.toggle('on',b.dataset.t===T); b.onclick=function(){ location.search='?t='+b.dataset.t; }; });
+  function load(data){
+    var idx={}, meta={}; data.columns.forEach(function(c,i){ idx[c.name]=i; meta[c.name]=c; });
+    var idCol='PlayerId' in idx?'PlayerId':('MLBAMID' in idx?'MLBAMID':null);
+    CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
+    RECS=data.rows.map(function(raw){
+      var r={raw:raw, Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
+      r.SeasonLabel=String(r.Season); return r;
+    });
+  }
+  function combine(group){
+    group=group.slice().sort(function(a,b){return a.Season-b.Season;});
+    var lastR=group[group.length-1], raw=[];
+    CTX.columns.forEach(function(c,i){
+      var vals=group.map(function(g){return {v:g.raw[i], w:g.PA};}).filter(function(x){return x.v!=null && x.v!=='';});
+      var out=null;
+      if(c.type==='text' || c.kind==='info' || !vals.length) out=lastR.raw[i];
+      else if(c.agg==='sum') out=vals.reduce(function(a,x){return a+x.v;},0);
+      else if(c.agg==='max') out=Math.max.apply(null,vals.map(function(x){return x.v;}));
+      else { var sw=0,s=0; vals.forEach(function(x){ sw+=x.w; s+=x.v*x.w; }); out=sw? s/sw : vals[vals.length-1].v; }
+      raw.push(out);
+    });
+    var teams={}; group.forEach(function(g){ teams[g.Team]=1; });
+    var from=group[0].Season, to=lastR.Season, multi=Object.keys(teams).length>1;
+    var r={grp:group, raw:raw, Name:lastR.Name, Season:to, Team:multi?'- - -':lastR.Team, PA:group.reduce(function(a,g){return a+g.PA;},0), id:lastR.id, SeasonLabel:from===to?String(to):from+'–'+to};
+    if('Team' in CTX.idx) raw[CTX.idx.Team]=r.Team;
+    return r;
+  }
+
+  var POP=null, SP={};
+  function popFor(s){
+    if(!POP){ var m={}; RECS.forEach(function(r){ var k=r.id+'|'+r.Season; (m[k]=m[k]||[]).push(r); });
+      POP={}; Object.keys(m).forEach(function(k){ var g=m[k], t=g.length===1?g[0]:combine(g); if(t.PA>=100) (POP[t.Season]=POP[t.Season]||[]).push(t); }); }
+    return POP[s]||[];
+  }
+  var ADAPT={
+    h:{file:'hitters-data.json', kind:'hit', key:'vp_cols_hit_v3', lo:function(){return LOADOUTS.hitters;}, adj:true, name:'Position Players',
+      init:function(data){ load(data); return BUB.load().then(function(){ return HP.fetchWeights('hitter-vplus.json'); }).then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){}); },
+      recs:function(id){ return RECS.filter(function(r){return r.id===id;}); },
+      agg:function(g){ return combine(g); }, pool:popFor, seasons:function(r,id){ return (r._career? A.recs(id) : (r.grp||[r])).map(function(x){return x.Season;}); }, extra:[]},
+    p:{file:'vickyplus-data.json', kind:'pit', key:'vp_cols_pit_v4', lo:function(){return LOADOUTS.pitchers;}, adj:false, name:'Pitchers',
+      init:function(data){ CTX=VP.load(data); SC=VP.score(CTX); RECS=SC.recs; },
+      recs:function(id){ return RECS.filter(function(r){return r.id===id;}); },
+      agg:function(g){ return VP.aggregate(g,CTX); }, pool:function(s){ return SP[s]||(SP[s]=SC.totals.filter(function(t){ return t.Season===s && t.IPt>=20; })); },
+      seasons:function(r,id){ return (r._career? A.recs(id) : (r.rows||[r])).map(function(x){return x.Season;}); },
+      extra:[{k:'V',label:'Vicky P+',bold:true,sortable:false,get:function(r){return r.V;},fmt:function(v){return v==null?'':String(Math.round(v));}},{k:'VE',label:'V ERA',bold:true,sortable:false,get:function(r){return r.VE;},fmt:function(v){return v==null?'':v.toFixed(2);}}]}
+  };
+  A=ADAPT[T];
+  function build(e){
+    var g=A.recs(e.id); if(!g.length) return null;
+    var r;
+    if(e.s==='Career'){ r=A.agg(g); r._career=true; r.SeasonLabel='Career'; r.Team=''; }
+    else { var gs=g.filter(function(x){return String(x.Season)===e.s;}); if(!gs.length) return null; r=A.agg(gs); }
+    r._k='total'; r._e=e; return r;
+  }
+  function seasonsOf(id){ return Array.from(new Set(A.recs(id).map(function(r){return r.Season;}))).sort(); }
+  function sync(){
+    var p=new URLSearchParams(); p.set('t',T); if(entries.length) p.set('e',entries.map(function(e){return e.id+'.'+e.s;}).join(','));
+    try{ history.replaceState(null,'','?'+p.toString()); }catch(x){}
+  }
+  function updCard(){ $('cardBtn').textContent='Build Stat Card ('+sel.length+'/6)'; $('cardBtn').disabled=!sel.length; document.querySelectorAll('#tbl td.sel input').forEach(function(b){ b.disabled=!b.checked && sel.length>=6; }); }
+  function render(){
+    rows=entries.map(build).filter(Boolean);
+    $('chips').innerHTML=entries.map(function(e,i){ var r=rows[i]; return '<button type="button" class="btn secondary" data-i="'+i+'">'+esc((r?r.Name:e.id)+' '+e.s)+' &times;</button>'; }).join('');
+    cols=[{k:'Name',label:'Player',txt:true,sortable:false,get:function(r){return r.Name;}},{k:'Season',label:'Season',txt:true,sortable:false,get:function(r){return r.SeasonLabel;}},{k:'Team',label:'Team',txt:true,sortable:false,get:function(r){return r._career?'':r.Team;}}]
+      .concat(A.extra).concat(PK.cols('Team').map(function(c){ c.sortable=false; return c; }));
+    if(!rows.length){ $('tbl').innerHTML=''; $('status').textContent='Search for a player, pick a season and add them. Add as many as you like.'; }
+    else { $('status').textContent=''; VPUI.drawTable({el:$('tbl'),cols:cols,rows:rows,rank:false,check:{on:function(r){return sel.indexOf(r._e)>=0;}, off:function(r){return sel.length>=6 && sel.indexOf(r._e)<0;}}}); }
+    sel=sel.filter(function(e){ return entries.indexOf(e)>=0; }); updCard(); sync();
+  }
+  function add(id,s){ if(entries.some(function(e){return e.id===id&&e.s===s;})) return; entries.push({id:id,s:s}); }
+  function parseQ(){
+    var t=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), m=t.match(/^(.*?)\s+((?:19|20)\d\d|career)$/);
+    return m? {q:m[1].trim(), s:m[2]} : {q:t, s:null};
+  }
+  function showRes(){
+    var q=parseQ().q, box=$('res');
+    if(!q){ box.className='res'; return; }
+    var m=PL.filter(function(p){ return p.f.indexOf(q)>=0; }).sort(function(a,b){ return (b.f.indexOf(q)===0)-(a.f.indexOf(q)===0)||b.y[1]-a.y[1]; }).slice(0,10);
+    box.innerHTML=m.map(function(p,i){ return '<a data-id="'+p.id+'">'+esc(p.n)+'<small>'+p.t+' &middot; '+(p.y[0]===p.y[1]?p.y[0]:p.y[0]+'-'+p.y[1])+'</small></a>'; }).join('')||'<a>No players found</a>';
+    box.className='res on';
+  }
+  function choose(id){
+    var want=parseQ().s;
+    pick=String(id); var p=PL.filter(function(x){return String(x.id)===pick;})[0]; $('q').value=p?p.n:''; $('res').className='res';
+    var ys=seasonsOf(pick); $('ssn').innerHTML=ys.slice().reverse().map(function(y){return '<option>'+y+'</option>';}).join('')+(ys.length>1?'<option>Career</option>':'');
+    $('ssn').disabled=false; $('addBtn').disabled=false; $('allBtn').disabled=false;
+    if(want){ var ok=[].some.call($('ssn').options,function(o){ return o.value.toLowerCase()===want; }); if(ok){ add(pick,want==='career'?'Career':want); $('q').value=''; $('ssn').disabled=true; $('addBtn').disabled=true; $('allBtn').disabled=true; pick=null; render(); $('q').focus(); } }
+  }
+  fetch('players.json').then(function(r){ return r.json(); }).then(function(d){ PL=d.filter(function(p){return p.k===T;}); PL.forEach(function(p){ p.f=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }); }).catch(function(){});
+  $('q').addEventListener('input',showRes);
+  $('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ var a=$('res').querySelector('a[data-id]'); if(a) choose(a.dataset.id); } });
+  $('res').addEventListener('click',function(e){ var a=e.target.closest('a[data-id]'); if(a) choose(a.dataset.id); });
+  $('addBtn').onclick=function(){ add(pick,$('ssn').value); render(); };
+  $('allBtn').onclick=function(){ seasonsOf(pick).forEach(function(y){ add(pick,String(y)); }); render(); };
+  $('clearBtn').onclick=function(){ entries=[]; sel=[]; render(); };
+  $('chips').onclick=function(e){ var b=e.target.closest('button[data-i]'); if(!b) return; entries.splice(+b.dataset.i,1); render(); };
+  $('tbl').addEventListener('change',function(e){ var i=e.target.getAttribute&&e.target.getAttribute('data-i'); if(i===null||i===undefined) return; var en=rows[parseInt(i)]._e, k=sel.indexOf(en); if(e.target.checked&&k<0&&sel.length<6) sel.push(en); else if(!e.target.checked&&k>=0) sel.splice(k,1); updCard(); });
+  $('csvBtn').onclick=function(){ VPUI.downloadCSV(cols,rows,'comparison.csv',false); };
+  $('cardBtn').onclick=function(){
+    var chosen=rows.filter(function(r){ return sel.indexOf(r._e)>=0; }), same=chosen.every(function(r){return r.id===chosen[0].id;});
+    var cc=chosen.map(function(r){ return {label:same? r.SeasonLabel : r.Name+' '+r.SeasonLabel, row:r, team:VPUI.teamName(r._career? (A.recs(r.id).slice(-1)[0]||{}).Team : r.Team)}; });
+    VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name'&&c.k!=='Season';}), {title: same? chosen[0].Name : 'Player Comparison', team: same? cc[0].team : '', subtitle:'Season',
+      bub:{kind:A.kind, ctx:CTX, poolFor:A.pool, ownFor:function(s,c){ var g=A.recs(c.row.id).filter(function(r){return r.Season===s;}); return g.length? A.agg(g) : null; }, key:function(r){ return r.id; }, seasonsOf:function(c){ return A.seasons(c.row,c.row.id).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
+  };
+  VP.fetchData(A.file).then(function(data){ return A.init(data); }).then(function(){
+    $('pickerHost').innerHTML=VPUI.PICKER_HTML;
+    PK=new VPUI.Picker(CTX,render,{key:A.key, loadouts:A.lo(), adj:A.adj, defaults:function(c){ return A.lo().Default.filter(function(n){ return n in c.meta; }); }});
+    (Q.get('e')||'').split(',').filter(Boolean).forEach(function(x){ var i=x.indexOf('.'); add(x.slice(0,i),x.slice(i+1)); });
+    render();
+  }).catch(function(e){ $('status').className='status err'; $('status').textContent=(location.protocol==='file:'?'Open this page from the website (or a local server). ':'')+e.message; });
+})();
+</script>
+</body>
+</html>

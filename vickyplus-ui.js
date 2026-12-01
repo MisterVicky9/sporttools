@@ -61,7 +61,7 @@ var VPUI = (function(){
     $('pickClear').addEventListener('click',function(){ self.set([]); });
     $('pickReset').addEventListener('click',function(){ self.set(self.defaults(ctx)); });
     $('pickStats').addEventListener('click',function(){
-      self.set(self.chosen.concat(ctx.columns.filter(function(c){return c.kind==='stat'&&self.chosen.indexOf(c.name)<0&&(!self.only||self.only.indexOf(c.name)>=0);}).map(function(c){return c.name;})));
+      self.set(self.chosen.concat(ctx.columns.filter(function(c){return c.kind==='stat'&&!c.adj&&self.chosen.indexOf(c.name)<0&&(!self.only||self.only.indexOf(c.name)>=0);}).map(function(c){return c.name;})));
     });
     $('picker').addEventListener('change',function(e){
       var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
@@ -77,12 +77,30 @@ var VPUI = (function(){
       bar.addEventListener('click',function(e){
         var k=e.target.getAttribute('data-l'); if(k===null) return;
         var v=opts.loadouts[k]; if(typeof v==='function') v=v(); self.set(v.filter(function(n){ return n in ctx.meta; })); [].forEach.call(bar.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===e.target); });
+        if(self.adjBox) self.adjBox.classList.toggle('hidden',k!==ADJ_LOADOUT);
       });
+      if(opts.adj){
+        var box=this.adjBox=document.createElement('div'); box.className='picker hidden'; box.id='adjBox';
+        box.innerHTML='<div class="top"><input type="search" id="adjQ" placeholder="Find a stat…"></div><h4>Pick any stat to show as a + stat (100 = league average for that season, park adjusted where a park factor exists)</h4><div class="grid" id="adjList"></div>';
+        bar.insertAdjacentElement('afterend',box);
+        box.addEventListener('input',function(e){ if(e.target.id==='adjQ') self.drawAdj(); });
+        box.addEventListener('change',function(e){
+          var n=e.target.getAttribute('data-n'); if(n===null) return; var i=self.chosen.indexOf(n);
+          if(e.target.checked&&i<0) self.chosen.push(n); else if(!e.target.checked&&i>=0) self.chosen.splice(i,1);
+          self.save(); self.draw(); onChange();
+        });
+        this.drawAdj();
+      }
     }
     this.draw();
   }
+  var ADJ_LOADOUT='Park/Era Adj';
+  Picker.prototype.drawAdj=function(){
+    var self=this, q=($('adjQ')||{value:''}).value.trim().toLowerCase(), L=self.ctx.adjList||[];
+    $('adjList').innerHTML=L.filter(function(d){ return !q||d.label.toLowerCase().indexOf(q)>=0; }).map(function(d){ return '<label><input type="checkbox" data-n="'+esc(d.col)+'"'+(self.chosen.indexOf(d.col)>=0?' checked':'')+'>'+lab(d.col)+'</label>'; }).join('')||'<span style="font-size:12px;color:#999">none</span>';
+  };
   Picker.prototype.save=function(){ lsSet(this.key,JSON.stringify(this.chosen)); };
-  Picker.prototype.set=function(a){ [].forEach.call(document.querySelectorAll('#loadouts button'),function(x){ x.classList.remove('on'); }); this.chosen=a; this.save(); this.draw(); this.onChange(); };
+  Picker.prototype.set=function(a){ [].forEach.call(document.querySelectorAll('#loadouts button'),function(x){ x.classList.remove('on'); }); this.chosen=a; this.save(); this.draw(); if(this.adjBox) this.drawAdj(); this.onChange(); };
   Picker.prototype.draw=function(){
     var self=this, q=$('pickQ').value.trim().toLowerCase();
     ['info','stat'].forEach(function(kind){
@@ -116,6 +134,8 @@ var VPUI = (function(){
   // columns: [{label, row}] (max 6); statCols: [{label,get,fmt}]; opts: {title, team, subtitle}
   function buildCardState(columns, statCols, opts){
     columns=columns.slice(0,6);
+    var ID=['Team','Pos','G','GS','PA','IP','IPt','Inn'], rk=function(c){ var i=ID.indexOf(c.label); return i<0? 99 : i; };
+    statCols=statCols.map(function(c,i){ return [c,i]; }).sort(function(a,b){ return rk(a[0])-rk(b[0]) || a[1]-b[1]; }).map(function(x){ return x[0]; });
     var rows=statCols.map(function(c){
       return {label:c.label, labelHtml:SUBS[c.label]||'', isPctl:false, values:columns.map(function(k){
         var v=c.get(k.row), s=c.fmt? c.fmt(v,k.row) : (v==null?'':String(v));
@@ -126,7 +146,7 @@ var VPUI = (function(){
     if(opts.bub && typeof BUB!=='undefined'){
       var B=BUB.compute(Object.assign({cols:columns, stats:statCols}, opts.bub));
       rows.forEach(function(r,i){ r.values.forEach(function(v,j){ if(B.pct[i][j]!=null) v.pct=B.pct[i][j]; }); });
-      note=B.note;
+      note='';
     }
     return {version:1, note:note, title:opts.title||'', team:opts.team||'', subtitle:opts.subtitle||'', cardStyle:'table', mainPhoto:null,
       columns:columns.map(function(k,i){ return {label:k.label, team:(k.team!=null?k.team:teamName((k.row&&(k.row.Team||k.row.Name))||'')), color:CARD_COLORS[i]||'#333333', photo:null}; }), rows:rows};

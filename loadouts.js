@@ -5,6 +5,7 @@ var LOADOUTS={
     'Default':['Team','IP','ERA','xERA','FIP','xFIP','K%','BB%','K-BB%','Barrel%','HardHit%','Stuff+','Pitching+','WAR'],
     'Results':['Team','G','GS','IP','W','L','SV','ERA','FIP','xFIP','SIERA','ERA-','FIP-','WAR'],
     'Statcast':['Team','IP','xERA','EV','EV90','maxEV','Barrel%','HardHit%','vFA (pi)','Stuff+','Location+','Pitching+'],
+    'Park/Era Adj':['Team','IP','ERA-','FIP-','xFIP-','K%+','BB%+','Stuff+','Location+','Pitching+','Vicky P+'],
     'Advanced':['Team','IP','K-BB%','CSW%','SwStr%','Z-Contact%','O-Swing%','GB%','Stuff+','Location+','Pitching+','xERA','SIERA','FIP-']
   },
   hitters:{
@@ -12,6 +13,7 @@ var LOADOUTS={
     'Results':['Team','Pos','G','PA','HR','R','RBI','SB','AVG','OBP','SLG','wOBA','wRC+','Off','BsR','Def','WAR'],
     'Statcast':['Team','Pos','PA','xwOBA','xBA','xSLG','EV','EV90','EV90+','maxEV','LA','Barrel%','HardHit%','BatSpd','BlastCon%','SqUpCon%','AtkAng'],
     'Defense':['Team','Pos','G','PA','Inn','Def','dWAR','FRV','Range','Arm','Throwing','Blocking','Framing','E','FP'],
+    'Park/Era Adj':['Team','Pos','PA','wRC+','Vicky H+','EV90+','K%+','BB%+','HR+','xwOBA+'],
     'Advanced':['Team','Pos','PA','Vicky H+','V wOBA','xwOBA','BB%','K%','Z-Contact% (mlb)','O-Swing% (mlb)','EV90','maxEV','Barrel%','HardHit%','GB%']
   }
 };

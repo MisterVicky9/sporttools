@@ -105,13 +105,13 @@
 
   VP.fetchData('hitters-data.json').then(function(data){
     load(data);
-    return HP.fetchWeights('hitter-vplus.json').then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
+    return BUB.load().then(function(){ return HP.fetchWeights('hitter-vplus.json'); }).then(function(W){ HP.attach(CTX,RECS,combine,W); }).catch(function(){});
   }).then(function(){
     mine=RECS.filter(function(r){return r.id===String(id);});
     if(!mine.length){ $('status').className='status err'; $('status').textContent='Player not found.'; return; }
     if(!(METRIC in CTX.idx)) METRIC='WAR';
     $('pickerHost').innerHTML=VPUI.PICKER_HTML;
-    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
+    PK=new VPUI.Picker(CTX,render,{key:'vp_cols_hit_v3', loadouts:LOADOUTS.hitters, adj:true, defaults:function(c){ return DEFAULTS.filter(function(n){ return n in c.meta; }); }});
     var seasons=mine.map(function(r){return r.Season;}), lo=Math.min.apply(null,seasons), hi=Math.max.apply(null,seasons);
     last=mine.filter(function(r){return r.Season===hi;}).sort(function(a,b){return b.PA-a.PA;})[0];
     var career=combine(mine), cm=val(career,METRIC);
@@ -121,7 +121,7 @@
     $('csvBtn').addEventListener('click',function(){ VPUI.downloadCSV(cols,tableRows,'player_'+mine[0].Name.replace(/\W+/g,'_')+'.csv',false); });
     $('cardBtn').addEventListener('click',function(){
       var cc=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
-      VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name';}), {title:mine[0].Name, team:VPUI.teamName(last.Team), subtitle:'Season', bub:{kind:'hit', ctx:CTX, poolFor:popFor, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.grp||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
+      VPUI.launchCard(VPUI.buildCardState(cc, cols.filter(function(c){return c.k!=='Name';}), {title:mine[0].Name, team:VPUI.teamName(last.Team), subtitle:'Season', bub:{kind:'hit', ctx:CTX, poolFor:popFor, ownFor:function(s){ var g=mine.filter(function(r){return r.Season===s;}); return g.length? combine(g) : null; }, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.grp||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
     });
     render();
   }).catch(function(e){ $('status').className='status err'; $('status').textContent=(location.protocol==='file:'?'Open this page from the website (or a local server). ':'')+e.message; });

@@ -82,7 +82,7 @@
     $('cardBtn').addEventListener('click',function(){
       var colsC=tableRows.filter(function(r){ return selIdx(r)>=0; }).map(function(r){ return {label:r.SeasonLabel, row:r, team:VPUI.teamName(r._career?last.Team:r.Team)}; });
       var stat=cols.filter(function(c){return c.k!=='Name';});
-      VPUI.launchCard(VPUI.buildCardState(colsC,stat,{title:mine[0].Name,team:VPUI.teamName(last.Team),subtitle:'Season',bub:{kind:'pit', ctx:CTX, poolFor:seasonPool, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.rows||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
+      VPUI.launchCard(VPUI.buildCardState(colsC,stat,{title:mine[0].Name,team:VPUI.teamName(last.Team),subtitle:'Season',bub:{kind:'pit', ctx:CTX, poolFor:seasonPool, ownFor:function(s){ var g=mine.filter(function(r){return r.Season===s;}); return g.length? VP.aggregate(g,CTX) : null; }, key:function(r){ return r.id; }, seasonsOf:function(c){ var g=c.row._career? mine : (c.row.rows||[c.row]); return g.map(function(r){return r.Season;}).filter(function(y,i,a){return a.indexOf(y)===i;}); }}}));
     });
     $('csvBtn').addEventListener('click',function(){ VPUI.downloadCSV(cols,tableRows,'vickyplus_'+mine[0].Name.replace(/\W+/g,'_')+'.csv',false); });
     render();

@@ -3,13 +3,13 @@ var BUB = (function(){
   var CODES='ARI ATL BAL BOS CHC CHW CWS CIN CLE COL DET HOU KCR KC LAA LAD MIA MIL MIN NYM NYY OAK ATH PHI PIT SDP SD SEA SFG SF STL TBR TB TEX TOR WSN WSH'.split(' ');
   var HALF=true;   // a team plays half its games at home, so a park factor is applied at half strength
   var text=null, PF=null;
-  fetch('park-factors.csv').then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ text=t; }).catch(function(){ text=''; });
+  var loaded=fetch('park-factors.csv').then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ text=t; }).catch(function(){ text=''; });
 
   // ---- stat directions per card kind (stats with no clear good direction get no bubble)
   var L=function(s){ var o={}; s.split('|').forEach(function(k){ o[k]=1; }); return o; };
   var SPEC={
-    hit:{ hi:L('HR|R|RBI|SB|Barrels|HardHit|BB%|ISO|BABIP|AVG|OBP|SLG|wOBA|xwOBA|xBA|xSLG|wRC+|BsR|Off|Bat|Def|WAR|dWAR|EV|EV90|EV90+|maxEV|Barrel%|HardHit%|Hard%|BatSpd|FastSw%|SqUpCon%|SqUpSw%|BlastCon%|BlastSw%|IdealAtkAng%|Contact% (sc)|Z-Contact%|O-Contact%|Z-Contact% (mlb)|O-Contact% (mlb)|Vicky H+|V wOBA|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP'),
-          lo:L('K%|Soft%|IFFB%|O-Swing% (mlb)|E|FE|TE|PB|WP (C)') },
+    hit:{ hi:L('HR|R|RBI|SB|Barrels|HardHit|BB%|ISO|BABIP|AVG|OBP|SLG|wOBA|xwOBA|xBA|xSLG|wRC+|BsR|Off|Bat|Def|WAR|dWAR|EV|EV90|EV90+|maxEV|Barrel%|HardHit%|Hard%|BatSpd|FastSw%|SqUpCon%|SqUpSw%|BlastCon%|BlastSw%|IdealAtkAng%|Contact% (sc)|Z-Contact%|O-Contact%|Z-Contact% (mlb)|O-Contact% (mlb)|Vicky H+|V wOBA|HR+|AVG+|OBP+|SLG+|ISO+|BABIP+|BB%+|xwOBA+|EV+|Barrel%+|HardHit%+|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP'),
+          lo:L('K%|K%+|IFFB%+|Soft%|IFFB%|O-Swing% (mlb)|E|FE|TE|PB|WP (C)') },
     pit:{ hi:L('K%|K/9|K-BB%|K%+|Stuff+|Location+|Pitching+|vFA (pi)|WAR|O-Swing%|SwStr%|CSW%|CStr%|F-Strike%|Vicky P+|LOB%'),
           lo:L('ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|BB%|BB/9|HR/9|HR/FB|HR|BABIP|EV|EV90|maxEV|Barrel%|HardHit%|BB%+|O-Contact%|Z-Contact%|Contact%|V ERA') },
     def:{ hi:L('Def|dWAR|FRV|Range|Arm|Throwing|Blocking|Framing|Inf DP|1B Rec|FP|Fld|WAR'), lo:L('E|FE|TE|PB|WP (C)') }
@@ -76,7 +76,7 @@ var BUB = (function(){
         if(!dir){ row.push(null); return; }
         var key=o.key(col.row), sw=0, sp=0;
         (o.seasonsOf? o.seasonsOf(col) : span(col)).forEach(function(s){
-          var p=P(s), r=col.row._k==='stint'? col.row : p.by[key]; if(!r) return;
+          var p=P(s), r=col.row._k==='stint'? col.row : (p.by[key] || (o.ownFor&&o.ownFor(s,col))); if(!r) return;
           var v=vf.fn(r); if(typeof v!=='number'||!isFinite(v)) return;
           var a=p.sorted[name]; if(!a){ a=[]; p.rows.forEach(function(q){ var x=vf.fn(q); if(typeof x==='number'&&isFinite(x)) a.push(x); }); a.sort(function(m,n){ return m-n; }); p.sorted[name]=a; }
           if(a.length<5) return;
@@ -90,5 +90,5 @@ var BUB = (function(){
     var lo=Math.min.apply(null,used), hi=Math.max.apply(null,used);
     return {pct:pct, note:used.length? 'Percentiles: '+(lo===hi? lo : lo+'\u2013'+hi+', by season') : ''};
   }
-  return {compute:compute, pf:function(s,t,c){ return ready()? F(s,t,c) : null; }};
+  return {compute:compute, load:function(){ return loaded; }, pf:function(s,t,c){ return ready()? F(s,t,c) : null; }};
 })();
