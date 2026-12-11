@@ -63,15 +63,15 @@ body{margin:0;background:#f2f1ec;color:#1a1a1a;font-family:'Times New Roman',Tim
 .rot .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
 .rot .tabs button{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--blue-dark);background:#fff;color:var(--blue-dark);padding:5px 14px;border-radius:4px;cursor:pointer}
 .rot .tabs button.on{background:var(--plum);border-color:var(--plum);color:#fff}
-.rot .stage{flex:1;min-height:300px;position:relative;overflow:hidden;border:1px solid #ddd6c8;border-radius:4px;background:#14082A}
-.rot .stage a{position:absolute;inset:0}.rot .stage img{position:absolute;top:0;left:0;width:100%;height:auto;display:block}
+.rot .stage{position:relative;overflow:hidden;border:1px solid #ddd6c8;border-radius:4px;background:#14082A;text-align:center}
+.rot .stage a{display:block;cursor:zoom-in}.rot .stage img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);margin:0 auto}
 .rot .bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
 .rot .bar button{width:40px;height:40px;border:0;border-radius:50%;background:var(--blue-dark);color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .rot .bar span{min-width:64px;text-align:center;font-weight:700;color:var(--plum)}
 @media(max-width:900px){.cards{grid-template-columns:1fr}}
 @media(max-width:700px){.blog-wrap{padding:14px 10px 40px}.lb{padding:12px 10px}.lb td,.lb th{font-size:14px;padding:5px 3px}}
 
-.rot .bar button.rnd{width:auto;height:40px;border-radius:20px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;background:var(--plum)}
+.rot .bar button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.rot .bar button.rnd{background:var(--plum);display:flex;align-items:center;justify-content:center;padding:0}
 
 #lb{position:fixed;inset:0;z-index:99999;background:rgba(10,6,24,.95);overflow:hidden;touch-action:none;user-select:none}
 #lb img{position:absolute;left:50%;top:50%;max-width:none;cursor:grab;will-change:transform}
