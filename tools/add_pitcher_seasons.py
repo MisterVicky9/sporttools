@@ -19,7 +19,7 @@ lg = g.groupby('Season')[['SO', 'BB', 'TBF']].sum()
 def plus(rec, rate, col):
     s = int(rec['Season'])
     return 100 * rec[rate] / (lg.at[s, col] / lg.at[s, 'TBF'])
-EXTRA = [c for c in ('R', 'ER') if c not in cols and c in g.columns]
+EXTRA = [c for c in ('R', 'ER', 'Pitches') if c not in cols and c in g.columns]
 for c in EXTRA: d['columns'].append({'name': c, 'kind': 'stat', 'type': 'num', 'fmt': 'int', 'agg': 'sum'})
 rows, seen = [], set()
 for rec in g.to_dict('records'):

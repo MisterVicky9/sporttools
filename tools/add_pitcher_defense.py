@@ -1,13 +1,13 @@
 """Adds IF Runs, OF Runs, Catch Runs, Def Runs, RA9, RA9def, vERA and vERA-, vWAR to vickyplus-data.json (run after add_pitcher_seasons.py).
 Team infield (1B 2B 3B SS) and outfield (LF CF RF) FRV from defense-data.json are turned into runs per opportunity for that team and season:
 infield FRV per ground ball allowed, outfield FRV per non-IFFB fly ball in play (HR removed). A pitcher's IF Runs = his ground balls x the team infield rate and OF Runs = his fly balls x the team outfield rate, so a pitcher with twice as many fly balls as ground balls gets twice the outfield weight.
-Catch Runs = his batters faced x the team's catcher FRV per batter faced. Def Runs = IF + OF + Catch.
+Catch Runs = his pitches x the team's catcher FRV per pitch (framing and blocking act on every pitch). Def Runs = IF + OF + Catch.
 RA9def = 9 x Def Runs / IP (runs per 9 the defense saved him); vERA = (RA9 + RA9def) / park factor, using the FanGraphs ERA- form, x + (x - x * PF) with PF the BASIC (runs) park factor from park-factors.csv divided by 100, at full strength; vERA- = 100 x vERA / league RA9.
 vWAR is the FanGraphs pitcher WAR recipe (dynamic runs per win, replacement .03 for relievers to .12 for starters, reliever leverage from gmLI) with vERA in place of the park-adjusted FIP runs, computed per team stint. The baseline is the innings-weighted vERA of the stint's league that season, so a season's vWAR has the same league total as the FanGraphs WAR in the data (a small per-inning shift, about 0.01 WAR per 9, ties the two scales together). gmLI is blank before 2020 and counts as 1.
 Usage: python tools/add_pitcher_defense.py [vickyplus-data.json] [defense-data.json]"""
 import json, sys, os, pandas as pd, numpy as np
 pp, dp = (sys.argv[1:3] + ['vickyplus-data.json', 'defense-data.json'][len(sys.argv[1:3]):])[:2] if len(sys.argv) > 2 else ('vickyplus-data.json', 'defense-data.json')
-d = json.load(open(pp)); NEW = ['IF Runs', 'OF Runs', 'Catch Runs', 'Def Runs', 'RA9', 'RA9def', 'vERA', 'vERA-', 'vWAR']
+d = json.load(open(pp)); NEW = ['IF Runs', 'OF Runs', 'Catch Runs', 'Def Runs', 'RA9', 'RA9def', 'vERA', 'vERA-', 'vWAR', 'vFIP']
 keepc = [c for c in d['columns'] if c['name'] not in NEW]; ki = [i for i, c in enumerate(d['columns']) if c['name'] not in NEW]
 r = pd.DataFrame([[x[i] for i in ki] for x in d['rows']], columns=[c['name'] for c in keepc])
 f = json.load(open(dp)); f = pd.DataFrame(f['rows'], columns=[c['name'] for c in f['columns']])
@@ -15,7 +15,7 @@ f['Season'] = f.Season.astype(int)
 IF, OF = ['1B', '2B', '3B', 'SS'], ['LF', 'CF', 'RF']
 dfr = f[f.Pos.isin(IF + OF + ['C'])].assign(g=lambda x: np.where(x.Pos.isin(IF), 'IF', np.where(x.Pos == 'C', 'C', 'OF'))).groupby(['Season', 'Team', 'g']).FRV.sum().unstack().fillna(0)
 n = lambda c: r[c].fillna(0)
-ev = n('Events'); r['gb'] = n('GB%') * ev; r['tbf'] = n('TBF')
+ev = n('Events'); r['gb'] = n('GB%') * ev; r['tbf'] = n('Pitches')
 r['of'] = ((n('FB%') * (1 - n('IFFB%')) * ev) - n('HR')).clip(lower=0)
 r['Season'] = r.Season.astype(int)
 t = r.groupby(['Season', 'Team'])[['gb', 'of', 'tbf']].sum()
@@ -51,7 +51,9 @@ vwar = ((base - adj) / drpw + 0.03 * (1 - sp) + 0.12 * sp) * ipt / 9 * (1 + (1 -
 ok2 = vwar.notna()
 off = ((r.fWAR.where(ok2).groupby(r.Season).sum() - vwar.groupby(r.Season).sum()) / (ipt / 9).where(ok2).groupby(r.Season).sum()).reindex(r.Season).to_numpy()
 vwar = vwar + off * ipt / 9
-cols = {'IF Runs': (r.ifr, 'd1', 'sum'), 'OF Runs': (r.ofr, 'd1', 'sum'), 'Catch Runs': (r.cr, 'd1', 'sum'), 'Def Runs': (r.dr, 'd1', 'sum'), 'RA9': (ra9, 'd2', 'wavg'), 'RA9def': (9 * r.dr / ipt, 'd2', 'wavg'), 'vERA': (adj, 'd2', 'wavg'), 'vERA-': (100 * adj / lgra9, 'int', 'wavg'), 'vWAR': (vwar, 'd1', 'sum')}
+lgera = (r.ER.groupby(r.Season).sum() * 9 / ipt.groupby(r.Season).sum()).reindex(r.Season).to_numpy()
+vfip = r.FIP + lgra9 - lgera   # FIP with the constant set to league RA9 instead of league ERA
+cols = {'IF Runs': (r.ifr, 'd1', 'sum'), 'OF Runs': (r.ofr, 'd1', 'sum'), 'Catch Runs': (r.cr, 'd1', 'sum'), 'Def Runs': (r.dr, 'd1', 'sum'), 'RA9': (ra9, 'd2', 'wavg'), 'RA9def': (9 * r.dr / ipt, 'd2', 'wavg'), 'vERA': (adj, 'd2', 'wavg'), 'vERA-': (100 * adj / lgra9, 'int', 'wavg'), 'vWAR': (vwar, 'd1', 'sum'), 'vFIP': (vfip, 'd2', 'wavg')}
 for nm, (v, fmt, agg) in cols.items():
     v = v.where(ipt > 0)
     d['columns'].append({'name': nm, 'kind': 'stat', 'type': 'num', 'fmt': fmt, 'agg': agg})

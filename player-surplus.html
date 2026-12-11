@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Surplus Value</title>
+<link rel="stylesheet" href="theme.css">
+<script src="site.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  .card{ background:#fff; border-radius:12px; padding:22px; max-width:760px; box-shadow:0 2px 8px rgba(0,0,0,.12); margin-bottom:16px; }
+  .card h3{ margin:0 0 10px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px 14px; }
+  .grid div{ display:flex; flex-direction:column; }
+  .grid label{ font-size:12px; font-weight:600; color:#444; margin-bottom:3px; }
+  input,select{ padding:8px; border:1px solid #ccc; border-radius:6px; font:inherit; font-size:14px; width:100%; }
+  table{ width:100%; border-collapse:collapse; margin-top:10px; }
+  th{ font-size:12px; text-align:left; color:#666 !important; background:none !important; padding:4px 6px; border-bottom:2px solid #ddd; }
+  td{ padding:4px 6px; font-size:14px; } td input{ min-width:90px; } td input[style]{ min-width:0; }
+  td.n{ text-align:right; white-space:nowrap; font-weight:700; }
+  .btn{ background:#222; color:#fff; border:none; border-radius:6px; padding:9px 16px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .link{ background:none; border:none; color:#36A9AA; font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; padding:0 14px 0 0; }
+  .x{ background:none; border:none; color:#c0392b; font-size:16px; cursor:pointer; }
+  .big{ font-size:30px; font-weight:800; }
+  .pos{ color:#1a7a2e; } .neg{ color:#b3261e; }
+  .sub{ font-size:13px; color:#555; line-height:1.7; margin-top:6px; }
+  #wrap{ padding:24px; } @media(max-width:600px){ #wrap{ padding:12px; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+<h2>Player Surplus Value</h2>
+<div class="card">
+  <div class="grid">
+    <div style="grid-column:span 2"><label>Player</label><input id="name" placeholder="Player name" oninput="calc()"></div>
+    <div><label>Market $/WAR growth per year (%)</label><input id="grow" type="number" value="0" step="0.5" oninput="calc()"></div>
+    <div><label>Apply default uncertainty</label><select id="unc" onchange="calc()"><option value="0">Off</option><option value="1">On</option></select></div>
+    <div><label>Carry one WAR forward</label><input id="base" type="number" step="0.1" placeholder="Latest full-season WAR" oninput="calc()"></div>
+  </div>
+  <table>
+    <thead><tr><th>Year</th><th>Salary ($)</th><th>WAR</th><th>Playoff value ($)</th><th>Value</th><th>Surplus</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p style="margin:10px 0 0"><button class="link" onclick="addRow()">+ Add year</button>
+  <button class="link" onclick="document.getElementById('adv').style.display=document.getElementById('adv').style.display==='block'?'none':'block'">Settings: $/WAR tiers, qualifying offer, other value</button></p>
+  <div id="adv" style="display:none;margin-top:12px">
+    <div class="grid">
+      <div><label>Tier 1 max WAR</label><input id="t1m" type="number" value="1" step="0.1" oninput="calc()"></div>
+      <div><label>Tier 1 $M/WAR</label><input id="t1r" type="number" value="8" step="0.5" oninput="calc()"></div>
+      <div><label>Tier 2 max WAR</label><input id="t2m" type="number" value="2" step="0.1" oninput="calc()"></div>
+      <div><label>Tier 2 $M/WAR</label><input id="t2r" type="number" value="10" step="0.5" oninput="calc()"></div>
+      <div><label>Tier 3+ $M/WAR</label><input id="t3r" type="number" value="12" step="0.5" oninput="calc()"></div>
+      <div><label>Qualifying offer value ($)</label><input id="qo" type="number" value="7000000" step="100000" oninput="calc()"></div>
+      <div><label>Gets a qualifying offer</label><select id="qoOn" onchange="calc()"><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div><label>Other value ($)</label><input id="oth" type="number" value="0" step="100000" oninput="calc()"></div>
+    </div>
+    <h3 style="margin:16px 0 8px;font-size:15px">Uncertainty defaults (used when on)</h3>
+    <div class="grid">
+      <div><label>Future salary discount (%/yr)</label><input id="ud" type="number" value="8" step="0.5" oninput="calc()"></div>
+      <div><label>Year 2 WAR discount (%)</label><input id="dw2" type="number" value="8" step="0.5" oninput="calc()"></div>
+      <div><label>Year 3 WAR discount (%)</label><input id="dw3" type="number" value="10" step="0.5" oninput="calc()"></div>
+      <div><label>Year 4+ WAR discount (%)</label><input id="dw4" type="number" value="12" step="0.5" oninput="calc()"></div>
+      <div><label>Share of year 1 salary that counts (%)</label><input id="sh" type="number" value="32" step="1" oninput="calc()"></div>
+      <div><label>Year 1 $M/WAR if WAR is 1 or less</label><input id="lo" type="number" value="10" step="0.5" oninput="calc()"></div>
+    </div>
+    <div class="sub">With the switch on, only the share above of the first-year salary counts (the part of the season left at the deadline). Set it to 100 for a full contract. If a WAR is entered in "Carry one WAR forward", every year starts from it.</div>
+  </div>
+</div>
+<div class="card" id="out">
+  <div class="big" id="total">-</div>
+  <div class="sub" id="detail"></div>
+  <svg id="chart" width="100%" height="170" style="margin-top:12px"></svg>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0, rows=[];
+const M=n=>(n<0?'-':'')+'$'+(Math.abs(n)/1e6).toFixed(2)+'M';
+let k=0;
+function addRow(){ const i=++k, y=new Date().getFullYear()+rows.length; rows.push(i);
+  const tr=document.createElement('tr'); tr.id='r'+i;
+  tr.innerHTML=`<td><input id="y${i}" value="${y}" style="width:70px" oninput="calc()"></td><td><input id="s${i}" type="number" step="100000" oninput="calc()"></td><td><input id="w${i}" type="number" step="0.1" style="width:70px" oninput="calc()"></td><td><input id="p${i}" type="number" step="100000" oninput="calc()"></td><td class="n" id="v${i}">-</td><td class="n" id="u${i}">-</td><td><button class="x" onclick="del(${i})" title="Remove year">✕</button></td>`;
+  $('rows').appendChild(tr); calc(); }
+function del(i){ if(rows.length<2) return; rows.splice(rows.indexOf(i),1); $('r'+i).remove(); calc(); }
+function tier(w){ const a=num('t1m'), b=num('t2m'); return (Math.min(Math.max(w,0),a)*num('t1r')+Math.min(Math.max(w-a,0),Math.max(b-a,0))*num('t2r')+Math.max(w-b,0)*num('t3r'))*1e6; }
+function calc(){
+  const g=1+num('grow')/100, u=$('unc').value==='1', base=$('base').value!=='', dw=[0,num("dw2"),num("dw3"),num("dw4")]; let sal=0, war=0, val=0; const ys=[];
+  rows.forEach((i,j)=>{
+    const raw=base?num('base'):num('w'+i), w=u&&j?raw/(1+dw[Math.min(j,3)]/100):raw;
+    const s=num('s'+i)*(u?(j?1/Math.pow(1+num('ud')/100,j):num('sh')/100):1), p=num('p'+i);
+    const v=((u&&!j&&w<=1?w*num('lo')*1e6:tier(w))*Math.pow(g,j)+p);
+    sal+=s; war+=w; val+=v; ys.push({l:$('y'+i).value,u:v-s});
+    $('v'+i).textContent=M(v); $('u'+i).textContent=M(v-s); $('u'+i).className='n '+(v-s>=0?'pos':'neg');
+  });
+  const extra=($('qoOn').value==='1'?num('qo'):0)+num('oth'), total=val+extra-sal;
+  $('total').textContent=M(total)+' surplus'; $('total').className='big '+(total>=0?'pos':'neg');
+  $('detail').innerHTML=`${$('name').value?'<b>'+$('name').value.replace(/[<>&]/g,'')+'</b><br>':''}Value ${M(val+extra)} (${M(val)} from WAR${extra?', '+M(extra)+' qualifying offer and other':''}) minus ${M(sal)} in salary${u?' (uncertainty on)':''}.<br>${war.toFixed(1)} WAR over ${rows.length} year${rows.length>1?'s':''}${war>0?`, paid ${M(sal/war)} per WAR`:''}.`;
+  const W=700, H=170, bw=Math.min(60,W/ys.length*.7), mx=Math.max(1,...ys.map(y=>Math.abs(y.u))), z=H/2-10;
+  $('chart').setAttribute('viewBox','0 0 '+W+' '+H);
+  $('chart').innerHTML=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#999"/>`+ys.map((y,j)=>{ const x=(j+.5)*W/ys.length, h=Math.abs(y.u)/mx*z;
+    return `<rect x="${x-bw/2}" y="${y.u>=0?H/2-h:H/2}" width="${bw}" height="${Math.max(h,1)}" fill="${y.u>=0?'#1a7a2e':'#b3261e'}"/><text x="${x}" y="${H-2}" text-anchor="middle" font-size="12" fill="#555">${y.l}</text>`; }).join('');
+}
+addRow();
+</script>
+</body>
+</html>

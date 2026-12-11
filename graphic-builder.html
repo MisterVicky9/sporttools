@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphic Builder</title>
+<link rel="icon" href="favicon.png">
+<script src="png-save.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--teal:#36A9AA;--plum:#4B3589}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Times New Roman',Times,serif;background:#f2f1ec;color:#1a1a1a;border-top:5px solid var(--teal)}
+button,select,input,textarea{font:inherit}
+header{background:var(--plum);border-bottom:3px solid var(--teal);color:#fff;padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:17px;margin-right:6px}header .sp{flex:1}
+button{background:var(--teal);color:#fff;border:0;border-radius:4px;padding:7px 13px;font-weight:600;font-size:13px;cursor:pointer}
+button:hover{background:#1F7A7B}button.s{background:#6B58A8}button.s:hover{background:#3C2767}button.g{background:#4FA82A}button.g:hover{background:#3C8A1E}
+header select{padding:6px;border-radius:4px;border:0;font-size:13px}
+main{display:grid;grid-template-columns:420px 1fr;gap:16px;padding:16px;align-items:start}
+#ed{background:#fff;border:1px solid #ddd6c8;border-top:4px solid var(--plum);border-radius:6px;padding:12px 14px}
+#ed label{display:block;margin:10px 0 3px;font-weight:700;font-size:14px;color:var(--plum)}
+#ed label small{font-weight:400;color:#5F7479}
+#ed input[type=text],#ed input[type=number],#ed textarea{width:100%;border:1px solid #cfc8b8;border-radius:4px;padding:6px 8px;font-size:15px}
+#ed textarea{font-family:Consolas,'Courier New',monospace;font-size:13px;resize:vertical}
+#ed input:focus,#ed textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.r{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.r label{margin-top:4px}
+.ck{display:flex!important;gap:6px;align-items:center;font-weight:400!important;color:#1a1a1a!important}
+details{margin-top:12px;font-size:14px;background:#E4F6F6;border-radius:4px;padding:8px 10px}summary{cursor:pointer;font-weight:700;color:#1F7A7B}
+details code{background:#fff;padding:0 4px;border-radius:3px}details p{margin:6px 0}
+#pv{min-width:0;overflow:hidden}#pw{position:relative}#card{transform-origin:0 0}
+.item{margin:0}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+  .gcard{ width:920px;position:absolute;left:0;top:0; box-sizing:border-box; background:linear-gradient(165deg,#1D1034 0%,#2B1B52 100%); color:#F3EEFB; padding:0 40px 30px; font:18px/1.55 'Times New Roman',Times,serif; }
+  .gcard .logo{ display:flex; align-items:center; gap:12px; margin:0 -40px; padding:10px 40px; background:rgba(0,0,0,.28); border-bottom:3px solid #36A9AA; font:800 20px 'Open Sans','Segoe UI',Arial,sans-serif; color:#fff; }
+  .gcard .logo img{ width:40px; height:40px; display:block; }
+  .gcard .logo span{ margin-left:auto; font-weight:600; font-size:13px; color:#8EDADB; }
+  .gcard h3{ display:flex; align-items:center; gap:14px; margin:26px 0 8px; font:700 40px/1.1 'Times New Roman',Times,serif; color:#fff; }
+  .gcard h3 em{ font:700 16px 'Open Sans','Segoe UI',Arial,sans-serif; color:#14082A; background:#5BC1C4; padding:3px 12px; border-radius:4px; white-space:nowrap; }
+  .gcard p{ margin:8px 0 18px; color:#DCD3F0; }
+  .gcard p i{ color:#8EDADB; }
+  .gcard .panel{ margin:0 0 16px; padding:6px 24px 14px; background:rgba(255,255,255,.055); border:1px solid rgba(91,193,196,.4); border-radius:8px; }
+  .gcard .prow{ position:relative; padding:22px 0 6px; }
+  .gcard .prow + .prow{ border-top:1px dotted rgba(201,184,245,.35); }
+  .gcard .prow .n{ position:absolute; right:0; top:8px; font:16px 'Times New Roman',serif; color:#BDB2DC; }
+  .gcard .af{ display:grid; grid-auto-flow:column; grid-template-rows:auto auto; justify-content:center; align-items:center; font:italic 34px/1.15 'Times New Roman',Times,serif; }
+  .gcard .af > .tx{ justify-self:center; padding:0 3px; white-space:nowrap; }
+  .gcard .af > .op{ font-style:normal; color:#F3EEFB; padding:0 .22em; white-space:nowrap; }
+  .gcard .af > .bl{ display:flex; flex-direction:column; align-items:center; align-self:start; padding:6px 4px 0; }
+  .gcard .br{ position:relative; display:block; height:10px; border:2px solid currentColor; border-top:none; border-radius:0 0 4px 4px; }
+  .gcard .br::after{ content:''; position:absolute; left:50%; top:8px; height:7px; border-left:2px solid currentColor; }
+  .gcard .lb{ max-width:150px; margin-top:12px; font:600 14px/1.3 'Open Sans','Segoe UI',Arial,sans-serif; font-style:normal; text-align:center; }
+  .gcard .fr{ display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px; }
+  .gcard .fr > span:first-child{ border-bottom:2px solid #F3EEFB; padding:0 4px 3px; }
+  .gcard .fr > span:last-child{ padding:3px 4px 0; }
+  .gcard .eq{ margin:0 0 14px; }
+  .gcard .eq > div{ display:grid; grid-template-columns:40px 1fr 40px; align-items:center; padding:9px 0; font:italic 22px/1.3 'Times New Roman',Times,serif; text-align:center; color:#F3EEFB; }
+  .gcard .eq .f{ grid-column:2; white-space:nowrap; }
+  .gcard .eq .n{ grid-column:3; font:16px 'Times New Roman',serif; text-align:right; color:#BDB2DC; }
+  .gcard .eq > div.ws{ display:grid; grid-template-columns:1fr auto 1fr auto; gap:5px 12px; padding:6px 0 10px; font-size:19px; text-align:left; }
+  .gcard .eq .ws .f{ grid-column:auto; text-align:right; }
+  .gcard .eq .ws .n{ grid-column:auto; }
+  .gcard .sg{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; margin-right:4px; font-style:normal; }
+  .gcard .sg b{ font-weight:400; font-size:1.6em; } .gcard .sg small{ font-size:.5em; }
+  .gcard .note{ font-size:16px; color:#BDB2DC; margin:0 0 14px; }
+  .gcard .chips{ display:grid; grid-template-columns:1fr 1fr; gap:9px 24px; margin:6px 0 18px; font:15px/1.35 'Open Sans','Segoe UI',Arial,sans-serif; }
+  .gcard .chip{ display:flex; gap:10px; align-items:baseline; }
+  .gcard .chip b{ flex:none; min-width:54px; text-align:center; font:italic 700 17px 'Times New Roman',serif; padding:2px 9px; border-radius:4px; color:#14082A; }
+  .gcard .chip span{ color:#E3DCF5; }
+  .gcard figure{ margin:6px 0 0; padding:14px 18px 12px; background:rgba(255,255,255,.055); border:1px solid rgba(201,184,245,.3); border-radius:8px; }
+  .gcard figure svg{ display:block; width:100%; height:auto; font-family:'Open Sans','Segoe UI',Arial,sans-serif; }
+  .gcard figcaption{ display:flex; align-items:baseline; gap:18px; margin-top:4px; font-size:15px; color:#DCD3F0; }
+  .gcard figcaption b{ color:#fff; }
+  .gcard figcaption .res{ margin-left:auto; flex:none; font:italic 700 30px 'Times New Roman',serif; color:#F0B63A; }
+  .gcard .panel.im{ padding:14px 18px; } .gcard .fimg{ display:block; width:100%; height:auto; }
+#ed h4{margin:18px 0 4px;font-size:16px;color:#fff;background:var(--plum);padding:4px 10px;border-radius:4px}
+#ed h4:first-child{margin-top:0}
+.h{font-size:13px;color:#5F7479;margin:0 0 6px}
+.pc{display:flex;gap:5px;align-items:center;margin:5px 0}
+.pc input[type=text]{min-width:0;flex:1;width:auto!important}.pc .sy,.pc .nm{flex:.5!important}
+.ct{display:flex;gap:2px;flex:none}.ct button,.add button,.up button{background:#E4F6F6;color:#1F7A7B;padding:3px 8px;font-size:13px}
+.add{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.up{display:flex;gap:8px;align-items:center;font-size:13px;color:#5F7479}
+#pv{position:sticky;top:58px;max-height:calc(100vh - 74px);overflow:auto}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<header><b>Graphic Builder</b>
+<select id="pre"><option value="">Load example…</option><option value="blank">Blank card</option><option value="vera">vERA</option><option value="vp">Vicky P+</option></select>
+<button class="s" id="bSave">Save progress</button><button class="s" id="bOpen">Load progress</button><input type="file" id="fOpen" accept=".json" hidden>
+<span class="sp"></span>
+<button id="bTxt">Copy article text</button><button class="s" id="bMd">Download .md</button><button class="g" id="bPng">Download PNG</button><button class="g shareBtn" id="bShare">Save / Share</button></header>
+<main>
+<div id="ed">
+<h4>Title and explainer</h4>
+<label>Title</label><input type="text" data-k="title">
+<label>Short name <small>teal chip next to the title</small></label><input type="text" data-k="tag">
+<label>Explainer <small>put *stars* around words to italicize</small></label><textarea data-k="intro" rows="5"></textarea>
+<h4>Formula graphic</h4><p class="h">Upload the formula PNG here.</p>
+<div class="up"><button type="button" id="bImg">Upload formula PNG</button><button type="button" id="bImgX">Remove</button><span id="imgNm"></span><input type="file" id="fImg" accept="image/*" hidden></div>
+<label>Formula as text <small>only used for the article text, one line per equation</small></label><textarea data-k="ftxt" rows="3"></textarea>
+<label>Note under the formula</label><input type="text" data-k="note">
+<h4>Legend</h4><p class="h">One line per variable.</p>
+<div id="Lch"></div><div class="add"><button type="button" id="aCh">+ Add variable</button></div>
+<h4>Number line</h4>
+<label class="ck"><input type="checkbox" data-k="fig"> Show a number line with a real example</label>
+<div class="r"><div><label>Low</label><input type="number" data-k="lo" step="any"></div><div><label>High</label><input type="number" data-k="hi" step="any"></div><div><label>Step</label><input type="number" data-k="st" step="any"></div><div><label>Average</label><input type="number" data-k="mid" step="any"></div></div>
+<label>Markers <small>tick ★ for the highlighted one</small></label><div id="Lmk"></div><div class="add"><button type="button" id="aMk">+ Add marker</button></div>
+<div class="r" style="grid-template-columns:1fr 2fr"><div><label>Subject</label><input type="text" data-k="subj"></div><div><label>Caption</label><input type="text" data-k="cap"></div></div>
+<label>Big result <small>blank uses the starred marker</small></label><input type="text" data-k="res">
+<h4>Layout</h4>
+<div class="r" style="grid-template-columns:2fr 1fr"><div><label>Top right text</label><input type="text" data-k="kicker"></div><div><label>Card width</label><input type="number" data-k="w" min="600" max="1600" step="10"></div></div>
+</div>
+<div id="pv"><div id="pw"><div class="item"><div class="gcard" id="card"></div></div></div></div>
+</main>
+<div id="hold" style="position:fixed;left:-99999px;top:0"></div>
+<script>
+const $=id=>document.getElementById(id),COL=['#5BC1C4','#F0B63A','#8BD16B','#FF8A94','#C9B8F5'];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const GR={sigma:'σ',mu:'μ',Sigma:'Σ',delta:'δ',Delta:'Δ',alpha:'α',beta:'β',lambda:'λ'};
+const pre=s=>s.replace(/\\(\w+)/g,(a,w)=>GR[w]||a).replace(/ - /g,' − ');
+const m=s=>pre(esc(s)).replace(/_(\w[\w%+]*)/g,'<sub>$1</sub>').replace(/\^(\w+)/g,'<sup>$1</sup>'),t=s=>esc(s).replace(/\*(.+?)\*/g,'<i>$1</i>');
+const mk=()=>S.mk.map(o=>({x:parseFloat(o.v),v:o.v,l:o.l||'',f:o.f})).filter(q=>!isNaN(q.x));
+function fig(v){const W=640,x0=30,x1=610,y=58,lo=+v.lo,hi=+v.hi,st=+v.st;if(!(hi>lo&&st>0))return'';const X=x=>x0+(x-lo)/(hi-lo)*(x1-x0),d=(String(v.st).split('.')[1]||'').length;
+ let s=`<svg viewBox="0 0 ${W} 100"><line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#8F7CCB" stroke-width="2"/>`;
+ for(let i=0,n=Math.round((hi-lo)/st);i<=n;i++){const x=lo+i*st;s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${y-4}" y2="${y+4}" stroke="#8F7CCB"/><text x="${X(x)}" y="${y+18}" font-size="11" fill="#BDB2DC" text-anchor="middle">${x.toFixed(d)}</text>`}
+ if(v.mid!=='')s+=`<line x1="${X(+v.mid)}" x2="${X(+v.mid)}" y1="14" y2="${y}" stroke="#5BC1C4" stroke-dasharray="4 3"/><text x="${X(+v.mid)+4}" y="${y+34}" font-size="11" fill="#5BC1C4">average</text>`;
+ mk().sort((a,b)=>a.x-b.x).forEach((q,i)=>{const cx=X(q.x),ly=i%2?22:38,c=q.f?'#F0B63A':'#5BC1C4';
+  s+=`<line x1="${cx}" x2="${cx}" y1="${ly+4}" y2="${y-7}" stroke="#8F7CCB"/><circle cx="${cx}" cy="${y}" r="6.5" fill="${q.f?c:'#2B1B52'}" stroke="${c}" stroke-width="2.5"/><text x="${cx}" y="${ly}" font-size="12.5" font-weight="${q.f?700:600}" fill="${c}" text-anchor="middle">${esc((q.l+' '+q.v).trim())}</text>`});
+ return s+'</svg>'}
+function render(){const v=S,card=$('card'),q=mk(),hl=q.find(x=>x.f),res=v.res||(hl?`${hl.l?hl.l+' = ':''}${hl.v}`:''),ch=v.chips.filter(c=>c.a.trim());
+ card.style.width=(+v.w||920)+'px';
+ card.innerHTML=`<div class="logo"><img src="logo-mark.png" alt="">AZ D-Stats<span>${esc(v.kicker)}</span></div><h3>${m(v.title)}${v.tag?`<em>${m(v.tag)}</em>`:''}</h3>${v.intro?`<p>${t(v.intro)}</p>`:''}`+
+ (v.img?`<div class="panel im"><img class="fimg" src="${v.img}" alt=""></div>`:'')+(v.note?`<div class="note">${t(v.note)}</div>`:'')+
+ (ch.length?`<div class="chips">${ch.map((c,j)=>`<div class="chip"><b style="background:${COL[j%5]}">${m(c.a)}</b><span>${t(c.b)}</span></div>`).join('')}</div>`:'')+
+ (v.fig&&fig(v)?`<figure>${fig(v)}<figcaption><span>${v.subj?`<b>${esc(v.subj)}.</b> `:''}${esc(v.cap)}</span>${res?`<span class="res">${esc(res)}</span>`:''}</figcaption></figure>`:'');
+ card.querySelectorAll('.fimg').forEach(i=>i.onload=fit);fit();try{localStorage.setItem('gb3',JSON.stringify(S))}catch(e){}}
+function fit(){const c=$('card'),s=Math.min(1,$('pv').clientWidth/c.offsetWidth);c.style.transform=`scale(${s})`;$('pw').style.height=c.offsetHeight*s+'px'}
+const slug=()=>(S.tag||S.title).toLowerCase().replace(/\+/g,'-plus').replace(/-$/,'minus').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'graphic';
+function png(share){const c=$('card').cloneNode(true);c.removeAttribute('id');c.style.cssText+=';transform:none;position:static';$('hold').appendChild(c);
+ html2canvas(c,{scale:2,backgroundColor:null,useCORS:true}).then(cv=>{$('hold').removeChild(c);window._saveMode=share?'share':null;saveCanvas(cv,slug()+'.png')})}
+function article(){const v=S,h=mk().find(x=>x.f),r=v.res||(h?`${h.l?h.l+' = ':''}${h.v}`:''),o=[`## ${pre(v.title)}${v.tag&&v.tag!==v.title?` (${pre(v.tag)})`:''}`,'',v.intro];
+ if(ln(v.ftxt).length)o.push('','```',...ln(v.ftxt),'```');if(v.note)o.push('',v.note);
+ const w=v.chips.filter(c=>c.a.trim());if(w.length)o.push('','Where:',...w.map(c=>`- **${pre(c.a)}**: ${c.b}`));
+ if(v.fig&&r)o.push('',`${v.subj?v.subj+': ':''}${r}. ${v.cap}`);return o.join('\n')}
+const el=(t,a={},...k)=>{const e=document.createElement(t);Object.entries(a).forEach(([x,y])=>x==='c'?e.className=y:x.startsWith('on')?e[x]=y:e.setAttribute(x,y));e.append(...k);return e};
+const btn=(x,f)=>el('button',{type:'button',onclick:f},x);
+const bind=(o,k,ph,c)=>{const i=el('input',{type:'text',placeholder:ph,c});i.value=o[k]||'';i.oninput=()=>{o[k]=i.value;render()};return i};
+const mv=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];ui()}};
+const list=(id,a,row)=>$(id).replaceChildren(...a.map((o,i)=>el('div',{c:'pc'},...row(o),el('span',{c:'ct'},btn('↑',()=>mv(a,i,-1)),btn('↓',()=>mv(a,i,1)),btn('×',()=>{a.splice(i,1);ui()})))));
+function ui(){list('Lch',S.chips,o=>[bind(o,'a','symbol','sy'),bind(o,'b','what it means')]);
+ list('Lmk',S.mk,o=>{const c=el('input',{type:'checkbox',title:'Highlighted marker'});c.checked=!!o.f;c.onchange=()=>{o.f=c.checked;render()};return[el('span',{c:'tg'},'★'),c,bind(o,'v','value','nm'),bind(o,'l','label')]});
+ $('imgNm').textContent=S.img?'Image added':'';render()}
+const blank=()=>({title:'',tag:'',kicker:'Stat definitions',w:920,intro:'',img:'',ftxt:'',note:'',chips:[{a:'',b:''}],fig:false,lo:'',hi:'',st:'',mid:'',mk:[{v:'',l:'',f:true}],subj:'',cap:'',res:''});
+const P={blank:blank(),
+vera:{...blank(),title:'Vicky Earned Run Average',tag:'vERA',fig:true,
+ intro:'*vERA* is a way to estimate a pitcher\'s run prevention independent of the defense behind him. It starts with runs allowed per nine, adds the runs his fielders saved or subtracts the runs they cost, then applies the park factor.',
+ ftxt:'vERA = (RA9 + 9 × Def Runs / IP) × (2 − PF)\nDef Runs = IF + OF + Catch',note:'IF = GB × (team IF FRV per GB − league). OF = non-IFFB fly balls in play × (team OF FRV per ball − league). Catch = pitches × (team C FRV per pitch − league).',
+ chips:[['IP','innings pitched'],['FRV','Fielding Run Value (Statcast)'],['GB','ground balls'],['IF, OF, Catch','infield, outfield and catcher runs']].map(([a,b])=>({a,b})),
+ lo:2.5,hi:4.5,st:.5,mk:[['3.16','ERA'],['3.59','FIP'],['3.80','vERA',1],['3.96','vFIP']].map(([v,l,f])=>({v,l,f:!!f})),subj:'Nolan McLean, 2026',cap:'Runs allowed are on the RA9 scale, so vERA sits above ERA.'},
+vp:{...blank(),title:'Vicky P+',fig:true,intro:'*Vicky P+* is a pitcher statistic built from process stats that stabilize quickly. Inputs are turned into z-scores, weighted by how well they predict, and rescaled so 100 is average and every standard deviation is 20 points.',
+ ftxt:'Vicky P+ = 100 + 20 × Z\nZ = Σ w_i z_i / Σ |w_i|\nz_i = (x_i − x̄_i) / s_i',chips:[['Stuff+','pitch quality model, 100 is average'],['K-BB%','strikeout rate minus walk rate']].map(([a,b])=>({a,b})),
+ lo:60,hi:140,st:20,mid:100,mk:[{v:'114',l:'Vicky P+',f:true}],subj:'Nolan McLean, 2026',cap:'McLean was 14 points better than the league average pitcher.'}};
+let S;const clone=o=>JSON.parse(JSON.stringify(o));
+function load(o){S={...blank(),...clone(o)};document.querySelectorAll('[data-k]').forEach(e=>{const x=S[e.dataset.k];e.type==='checkbox'?e.checked=!!x:e.value=x});ui()}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k&&e.target.type==='checkbox'){S[k]=e.target.checked;render()}});
+addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(render);
+$('pre').onchange=e=>{if(P[e.target.value])load(P[e.target.value]);e.target.value=''};
+$('aCh').onclick=()=>{S.chips.push({a:'',b:''});ui()};$('aMk').onclick=()=>{S.mk.push({v:'',l:'',f:false});ui()};
+$('bImg').onclick=()=>$('fImg').click();$('bImgX').onclick=()=>{S.img='';$('fImg').value='';ui()};
+$('fImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.img=r.result;$('imgNm').textContent=f.name;render()};r.readAsDataURL(f)};
+$('bPng').onclick=()=>png();$('bShare').onclick=()=>png(1);
+$('bTxt').onclick=()=>navigator.clipboard.writeText(article()).then(()=>{$('bTxt').textContent='Copied';setTimeout(()=>$('bTxt').textContent='Copy article text',1200)});
+const dlf=(n,b)=>{const a=document.createElement('a');a.download=n;a.href=URL.createObjectURL(b);a.click()};
+$('bMd').onclick=()=>dlf(slug()+'.md',new Blob([article()],{type:'text/markdown'}));
+$('bSave').onclick=()=>dlf(slug()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
+$('bOpen').onclick=()=>$('fOpen').click();$('fOpen').onchange=e=>e.target.files[0].text().then(x=>load(JSON.parse(x)));
+let sv;try{sv=JSON.parse(localStorage.getItem('gb3'))}catch(e){}load(sv||P.vera);
+</script>
+</body>
+</html>

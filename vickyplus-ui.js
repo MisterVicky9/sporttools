@@ -127,9 +127,9 @@ var VPUI = (function(){
   Picker.prototype.set=function(a){ [].forEach.call(document.querySelectorAll('#loadouts button'),function(x){ x.classList.remove('on'); }); this.chosen=a; this.save(); this.draw(); if(this.adjBox) this.drawAdj(); this.onChange(); };
   // Stat groups for the column list. First matching rule wins; anything unmatched lands in Other.
   var GROUPS=[
-    ['Playing time & counting',/^(G|GS|W|L|SV|IP|PA|TBF|HR|R|RBI|SB|ER|BB|IBB|HBP|SO|WP|BK|RS|Events|Barrels|HardHit|FB BBE|HH FB BBE|Pull FB BBE|HH Pull FB BBE|FB HR|HH FB HR|Pull FB HR|HH Pull FB HR)$/],
+    ['Playing time & counting',/^(G|GS|W|L|SV|IP|PA|TBF|Pitches|R|ER|HR|R|RBI|SB|ER|BB|IBB|HBP|SO|WP|BK|RS|Events|Barrels|HardHit|FB BBE|HH FB BBE|Pull FB BBE|HH Pull FB BBE|FB HR|HH FB HR|Pull FB HR|HH Pull FB HR)$/],
     ['Value & WAR',/^(f?WAR|vWAR|RAR|Rep|Lg Adj|Off|BsR|Bat|Vicky [PH]\+|V wOBA( Gap)?|vERA|vERA-)$/],
-    ['ERA estimators',/^(ERA|xERA|FIP|xFIP|SIERA|ERA-|FIP-|xFIP-|E-F|RA9|RA9def|RS\/9)$/],
+    ['ERA estimators',/^(ERA|xERA|FIP|vFIP|xFIP|SIERA|ERA-|FIP-|xFIP-|E-F|RA9|RA9def|RS\/9)$/],
     ['Defense',/^(Inn|Inn \w+|IF Runs|OF Runs|Catch Runs|Def Runs|Def|Fld|Pos Adj|dWAR|FRV|Range|Arm|Throwing|Blocking|Framing|PO|A|E|FE|TE|DP[SFT]?|Scp|SB Against|CS Against|PB|WP \(C\)|Inf DP|1B Rec|FP)$/],
     ['Pitch modeling',/^(Stuff\+|Location\+|Pitching\+|vFA.*)$/],
     ['Bat tracking',/^(BatSpd|FastSw%|SqUp\w+%|Blast\w+%|CompSw|Tilt|AtkAng|AtkDir|IdealAtkAng%|SwgLng)$/],
@@ -301,8 +301,8 @@ var VPUI = (function(){
       for(t=lo;t<=hi+step/2;t+=step){ var yy=y(t); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e4e4e4"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#888">'+esc(f(+t.toFixed(6)))+'</text>'; }
       if(lg.length) g+='<path d="'+lg.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#E3A008" stroke-width="2" stroke-dasharray="5 4"/>'+lg.map(function(p){ return '<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="2.5" fill="#E3A008"/>'; }).join('');
       sea.forEach(function(s){ g+='<text x="'+x(s)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#888">'+s+'</text>'; });
-      g+='<path d="'+pts.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#3A9098" stroke-width="2.5"/>';
-      pts.forEach(function(p){ g+='<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="4" fill="#3A9098"/><text x="'+x(p.Season)+'" y="'+(y(p.y)-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#222">'+esc(f(p.y,p.r))+'</text>'; });
+      g+='<path d="'+pts.map(function(p,i){ return (i?'L':'M')+x(p.Season)+','+y(p.y); }).join(' ')+'" fill="none" stroke="#36A9AA" stroke-width="2.5"/>';
+      pts.forEach(function(p){ g+='<circle cx="'+x(p.Season)+'" cy="'+y(p.y)+'" r="4" fill="#36A9AA"/><text x="'+x(p.Season)+'" y="'+(y(p.y)-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#222">'+esc(f(p.y,p.r))+'</text>'; });
       o.host.querySelector('.chartsvg').innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(cur.label)+' by season">'+g+'</svg>';
     }
     o.host.innerHTML='<div style="margin:0 0 6px"><select class="chartsel" aria-label="Chart stat" style="padding:6px 8px;border:1px solid #cfc8b8;border-radius:4px;font-size:14px;background:#fff">'+opts.map(function(c){ return '<option value="'+esc(c.k)+'"'+(c===cur?' selected':'')+'>'+esc(c.label)+'</option>'; }).join('')+'</select> <label style="font-size:13px;color:#A87400;margin-left:10px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="chartlg"'+(showLg?' checked':'')+'> - - League average</label></div><div class="chartsvg"></div>';

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat Definitions</title>
+<link rel="stylesheet" href="theme.css">
+<script src="site.js"></script>
+<script src="png-save.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  #wrap{ padding:24px; } @media(max-width:600px){ #wrap{ padding:12px; } }
+  .item{ margin:0 0 28px; max-width:920px; }
+  .gcard{ width:920px; box-sizing:border-box; background:linear-gradient(165deg,#1D1034 0%,#2B1B52 100%); color:#F3EEFB; padding:0 40px 30px; font:18px/1.55 'Times New Roman',Times,serif; }
+  .gcard .logo{ display:flex; align-items:center; gap:12px; margin:0 -40px; padding:10px 40px; background:rgba(0,0,0,.28); border-bottom:3px solid #36A9AA; font:800 20px 'Open Sans','Segoe UI',Arial,sans-serif; color:#fff; }
+  .gcard .logo img{ width:40px; height:40px; display:block; }
+  .gcard .logo span{ margin-left:auto; font-weight:600; font-size:13px; color:#8EDADB; }
+  .gcard h3{ display:flex; align-items:center; gap:14px; margin:26px 0 8px; font:700 40px/1.1 'Times New Roman',Times,serif; color:#fff; }
+  .gcard h3 em{ font:700 16px 'Open Sans','Segoe UI',Arial,sans-serif; color:#14082A; background:#5BC1C4; padding:3px 12px; border-radius:4px; white-space:nowrap; }
+  .gcard p{ margin:8px 0 18px; color:#DCD3F0; }
+  .gcard p i{ color:#8EDADB; }
+  .gcard .panel{ margin:0 0 16px; padding:6px 24px 14px; background:rgba(255,255,255,.055); border:1px solid rgba(91,193,196,.4); border-radius:8px; }
+  .gcard .prow{ position:relative; padding:22px 0 6px; }
+  .gcard .prow + .prow{ border-top:1px dotted rgba(201,184,245,.35); }
+  .gcard .prow .n{ position:absolute; right:0; top:8px; font:16px 'Times New Roman',serif; color:#BDB2DC; }
+  .gcard .af{ display:grid; grid-auto-flow:column; grid-template-rows:auto auto; justify-content:center; align-items:center; font:italic 34px/1.15 'Times New Roman',Times,serif; }
+  .gcard .af > .tx{ justify-self:center; padding:0 3px; white-space:nowrap; }
+  .gcard .af > .op{ font-style:normal; color:#F3EEFB; padding:0 .22em; white-space:nowrap; }
+  .gcard .af > .bl{ display:flex; flex-direction:column; align-items:center; align-self:start; padding:6px 4px 0; }
+  .gcard .br{ position:relative; display:block; height:10px; border:2px solid currentColor; border-top:none; border-radius:0 0 4px 4px; }
+  .gcard .br::after{ content:''; position:absolute; left:50%; top:8px; height:7px; border-left:2px solid currentColor; }
+  .gcard .lb{ max-width:150px; margin-top:12px; font:600 14px/1.3 'Open Sans','Segoe UI',Arial,sans-serif; font-style:normal; text-align:center; }
+  .gcard .fr{ display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px; }
+  .gcard .fr > span:first-child{ border-bottom:2px solid #F3EEFB; padding:0 4px 3px; }
+  .gcard .fr > span:last-child{ padding:3px 4px 0; }
+  .gcard .eq{ margin:0 0 14px; }
+  .gcard .eq > div{ display:grid; grid-template-columns:40px 1fr 40px; align-items:center; padding:9px 0; font:italic 22px/1.3 'Times New Roman',Times,serif; text-align:center; color:#F3EEFB; }
+  .gcard .eq .f{ grid-column:2; white-space:nowrap; }
+  .gcard .eq .n{ grid-column:3; font:16px 'Times New Roman',serif; text-align:right; color:#BDB2DC; }
+  .gcard .eq > div.ws{ display:grid; grid-template-columns:1fr auto 1fr auto; gap:5px 12px; padding:6px 0 10px; font-size:19px; text-align:left; }
+  .gcard .eq .ws .f{ grid-column:auto; text-align:right; }
+  .gcard .eq .ws .n{ grid-column:auto; }
+  .gcard .sg{ display:inline-flex; flex-direction:column; align-items:center; line-height:1; vertical-align:middle; margin-right:4px; font-style:normal; }
+  .gcard .sg b{ font-weight:400; font-size:1.6em; } .gcard .sg small{ font-size:.5em; }
+  .gcard .note{ font-size:16px; color:#BDB2DC; margin:0 0 14px; }
+  .gcard .chips{ display:grid; grid-template-columns:1fr 1fr; gap:9px 24px; margin:6px 0 18px; font:15px/1.35 'Open Sans','Segoe UI',Arial,sans-serif; }
+  .gcard .chip{ display:flex; gap:10px; align-items:baseline; }
+  .gcard .chip b{ flex:none; min-width:54px; text-align:center; font:italic 700 17px 'Times New Roman',serif; padding:2px 9px; border-radius:4px; color:#14082A; }
+  .gcard .chip span{ color:#E3DCF5; }
+  .gcard figure{ margin:6px 0 0; padding:14px 18px 12px; background:rgba(255,255,255,.055); border:1px solid rgba(201,184,245,.3); border-radius:8px; }
+  .gcard figure svg{ display:block; width:100%; height:auto; font-family:'Open Sans','Segoe UI',Arial,sans-serif; }
+  .gcard figcaption{ display:flex; align-items:baseline; gap:18px; margin-top:4px; font-size:15px; color:#DCD3F0; }
+  .gcard figcaption b{ color:#fff; }
+  .gcard figcaption .res{ margin-left:auto; flex:none; font:italic 700 30px 'Times New Roman',serif; color:#F0B63A; }
+  .btns{ margin-top:10px; }
+  .btns button{ background:#4B3589; color:#fff; border:none; border-radius:6px; padding:8px 16px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; margin-right:8px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<h2>Stat Definitions</h2>
+<div id="list"></div>
+</div>
+<script>
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const sub=x=>`<sub>${x}</sub>`,sg=n=>`<span class="sg"><small>${n}</small><b>Σ</b><small>i=1</small></span>`;
+const lines=(a,k)=>a.reduce((o,x,i)=>(i%k?o[o.length-1].push(x):o.push([x]),o),[]).map(l=>`<span style="display:block">${l.join(' ')}</span>`).join('');
+const zsum=(N,k)=>`<span style="font-size:.8em">${fr(lines(N.map((n,i)=>(i?'+ ':'')+`w${sub(n[0])} z${sub(n[0])}`),k),lines(N.map((n,i)=>(i?'+ ':'')+`|w${sub(n[0])}|`),k))}</span>`;
+const fx=(N,k)=>[`Z = ${fr(sg(N.length)+' w<sub>i</sub> z<sub>i</sub>',sg(N.length)+' |w<sub>i</sub>|')}`,`Z = ${zsum(N,k)}`,`z<sub>i</sub> = ${fr('x<sub>i</sub> − x̄<sub>i</sub>','s<sub>i</sub>')}`,N.map(n=>`w${sub(n[0])} = ${n[1]<0?'−':''}${Math.abs(n[1]).toFixed(n[2]||4).replace(/^0/,'')}`)];
+const PW=[['Stuff+',.5744],['Pitching+',.1576],['K-BB%',.1],['Z-Contact%',-.0813],['SwStr%',.0439],['GB%',.0427]],HW=[['EV90',.376,3],['O-Swing%',-.244,3],['HH FB%',.106,3],['BatSpd',.08,3],['Z-Swing%',.079,3],['FB EV',.065,3],['IdealAtkAng%',.05,3]];
+const K={Z:'Z|composite z-score from the weighted inputs, standardized within the season',w:'w|weight of each input, set with machine learning assisted fits',z:'z|input z-score (value minus the season mean, divided by the standard deviation)',lgERA:'lgERA|league ERA, innings weighted',sERA:'σ<sub>ERA</sub>|standard deviation of ERA across pitchers that season',RA9:'RA9|runs allowed per nine innings',IP:'IP|innings pitched',PF:'PF|park factor, with 100 as neutral shown here as a decimal (1.00)',FRV:'FRV|Fielding Run Value (Statcast)',GB:'GB|ground balls',IFFB:'IFFB|infield fly balls',lgRA9:'lgRA9|league runs allowed per nine',lgv:'lgvERA|league average vERA',dRPW:'dRPW|runs per win for this pitcher',R:'R|replacement level, in wins per nine',G:'G|games',s:'s|input sign (+1, or −1 when lower is better)',lgw:'lgwOBA|league wOBA',sw:'σ<sub>wOBA</sub>|standard deviation of wOBA across hitters that season',x:'xwOBA|expected wOBA from exit velocity and launch angle',sc:'wOBA scale|runs per wOBA point conversion for the season',lgR:'lgR/PA|league runs per plate appearance'};
+const k=(...a)=>a.map(x=>K[x].split('|'));
+const S=[
+ ['Vicky P+','Vicky P+','is a pitcher statistic built from process stats that stabilize quickly and predict next season, instead of from results. Each season, six inputs (strikeouts minus walks, Stuff+, Pitching+, contact allowed on pitches in the zone, swinging strikes and ground ball rate) are turned into z-scores, weighted using machine learning assisted fits to next-season performance, and rescaled so 100 is the innings-weighted league average and every standard deviation is 20 points. Seasons missing some inputs are marked incomplete with an asterisk.',
+  [`Vicky P+ = 100 + 20 × Z`,...fx(PW,3)],'Weights sum to 1 when all six inputs are available. A missing input drops its term and its weight, and Z is then standardized within each season. A negative weight means more of that stat lowers Z.',
+  [...k('Z','w','z'),['x̄<sub>i</sub>, s<sub>i</sub>','season mean and standard deviation of input i'],['K-BB%','strikeout rate minus walk rate'],['Stuff+','pitch quality model, 100 is average'],['Pitching+','Stuff+ combined with location, 100 is average'],['Z-Contact%','contact rate on swings at pitches in the zone'],['SwStr%','swinging strikes per pitch'],['GB%','ground balls per ball in play']]],
+ ['vpERA','vpERA','is Vicky P+ expressed as an ERA. It takes the same composite Z and places it on that season\'s ERA scale: a pitcher with an average Z gets the league ERA, and each standard deviation moves it by one standard deviation of ERA.',
+  [`vpERA = lgERA − σ<sub>ERA</sub> × Z`],'',[...k('lgERA','sERA','Z'),['ERA','earned run average']]],
+ ['vERA','Vicky Earned Run Average (vERA)','is a different way to estimate a pitcher\'s run prevention independent of the defense behind him. It starts with runs allowed per nine, adds the runs his fielders saved or subtracts the runs they cost (team infield, outfield and catcher Fielding Run Value, divided among pitchers by the ground balls, non-infield-fly fly balls and pitches they gave the defense), then applies the full-strength park factor, the same way FanGraphs does for ERA-.',
+  [`vERA = (RA9 + 9 × Def Runs / IP) × (2 − PF)`,`Def Runs = IF + OF + Catch`],'IF = GB × (team IF FRV per GB − league). OF = non-IFFB fly balls in play × (team OF FRV per ball − league). Catch = pitches × (team C FRV per pitch − league).',
+  [...k('RA9','IP','PF','FRV','GB'),['Def Runs','runs saved (positive) or cost (negative) by the defense'],['IF, OF, Catch','infield, outfield and catcher runs'],['non-IFFB','fly balls in play that are not infield flies, home runs removed']]],
+ ['vFIP','Vicky Fielding Independent Pitching (vFIP)','is FIP with the constant set from league runs allowed per nine instead of league ERA. FIP only uses home runs, walks, hit by pitches and strikeouts, so the constant is what puts it on a run scale. Using RA9 puts it on the same scale as vERA and vWAR, which count unearned runs, so the two can be compared directly.',
+  [`vFIP = ${fr('13 × HR + 3 × (BB + HBP) − 2 × K','IP')} + vFIP constant`,`vFIP constant = lgRA9 − ${fr('13 × lgHR + 3 × (lgBB + lgHBP) − 2 × lgK','lgIP')}`],'',
+  [['HR','home runs allowed'],['BB','walks'],['HBP','hit by pitches'],['K','strikeouts'],...k('IP'),['lg','league total for the season'],['lgRA9','league runs allowed per nine, including unearned runs']]],
+ ['vERA-','vERA-','sets vERA against the league so 100 is average and lower is better, like ERA- and FIP-. A vERA- of 80 means the pitcher allowed 20 percent fewer runs than average once defense and park are removed.',
+  [`vERA- = 100 × ${fr('vERA','lgRA9')}`],'',[['vERA','Vicky Earned Run Average, defense and park adjusted'],...k('lgRA9')]],
+ ['vWAR','Vicky Wins Above Replacement (vWAR)','is WAR built from vERA instead of FIP or runs allowed. Runs above average per nine are converted to wins with a run environment that depends on how deep the pitcher goes, added to a replacement level (.12 wins per nine for starters, .03 for relievers), scaled by innings, and adjusted for the leverage of a reliever\'s innings. Each season is shifted so total vWAR matches total FanGraphs WAR.',
+  [`vWAR = [ ${fr('lgvERA − vERA','dRPW')} + R ] × ${fr('IP','9')}`,`dRPW = ( ${fr('(18 − IP/G) × lgvERA + IP/G × vERA','18')} + 2 ) × 1.5`],'',
+  [...k('lgv','dRPW','R','IP','G'),['vERA','Vicky Earned Run Average, defense and park adjusted']]],
+ ['Vicky H+','Vicky H+','is the hitter version of Vicky P+. Seven process stats (90th percentile exit velocity, chase rate, hard-hit fly ball share, bat speed, zone swing rate, exit velocity on fly balls and ideal attack angle share) are z-scored within each season, weighted using machine learning assisted fits to next-season production, and scaled so 100 is average and every standard deviation is 20 points.',
+  [`Vicky H+ = 100 + 20 × Z`,...fx(HW,4)],'Weights sum to 1 when all seven inputs are available (bat speed starts in 2023). z is capped at ±4, and a negative weight means more of that stat lowers Z.',
+  [...k('Z','w','z'),['x̄<sub>i</sub>, s<sub>i</sub>','season mean and standard deviation of input i'],['EV90','90th percentile exit velocity'],['O-Swing%','swing rate on pitches outside the zone'],['HH FB%','share of batted balls that are hard-hit fly balls'],['BatSpd','average bat speed'],['Z-Swing%','swing rate on pitches in the zone'],['FB EV','average exit velocity on fly balls'],['IdealAtkAng%','share of swings with an ideal attack angle']]],
+ ['V wOBA','V wOBA and V wOBA Gap','put the Vicky H+ composite on the wOBA scale. V wOBA is the wOBA a hitter\'s process points to. The gap is V wOBA minus actual wOBA: positive means results trail the process (a breakout candidate), negative means results are ahead of it (regression risk).',
+  [`V wOBA = lgwOBA + σ<sub>wOBA</sub> × Z`,`V wOBA Gap = V wOBA − wOBA`],'',[...k('lgw','sw','Z'),['wOBA','weighted on-base average']]],
+ ['xRC+','Expected Runs Created Plus (xRC+)','is wRC+ with expected wOBA in place of wOBA. It credits a hitter for the quality of contact he made instead of the outcomes he got, keeps the same park adjustment, and reads like wRC+: 100 is league average.',
+  [`<span style="font-size:.68em;white-space:nowrap">xRC+ = 100 × ${fr(`( ${fr('xwOBA − lgwOBA','wOBA scale')} + lgR/PA ) + ( lgR/PA − PF × lgR/PA )`,'lgR/PA')}</span>`],'',
+  [...k('x','lgw','sc','lgR','PF'),['wRC+','weighted runs created plus, the same formula with wOBA']]]
+];
+const EX={
+ 'Vicky P+':{p:'Nolan McLean, 2026',lo:60,hi:140,st:20,mid:100,m:[[114,'Vicky P+ 114',1]],c:'McLean was 14 points, or 0.7 standard deviations, better than the league average pitcher.'},
+ 'vpERA':{p:'Nolan McLean, 2026',lo:2.5,hi:4.5,st:.5,d:1,m:[[3.16,'ERA 3.16',0],[3.23,'vpERA 3.23',1]],c:'His process inputs point to an ERA close to the one he posted.'},
+ 'vERA':{p:'Nolan McLean, 2026',lo:2.5,hi:4.5,st:.5,d:1,m:[[3.16,'ERA 3.16',0],[3.59,'FIP 3.59',0],[3.80,'vERA 3.80',1],[3.96,'vFIP 3.96',0]],c:'Runs allowed are on the RA9 scale, so vERA sits above ERA and compares directly with vFIP.'},
+ 'vFIP':{p:'Nolan McLean, 2026',lo:2.5,hi:4.5,st:.5,d:1,m:[[3.16,'ERA 3.16',0],[3.59,'FIP 3.59',0],[3.96,'vFIP 3.96',1]],c:'vFIP is FIP shifted by the gap between league RA9 and league ERA.'},
+ 'vERA-':{p:'Nolan McLean, 2026',lo:60,hi:140,st:20,mid:100,m:[[83.8,'vERA- 84',1]],c:'Lower is better: 16 percent better than the league average run prevention.'},
+ 'vWAR':{p:'Nolan McLean, 2026',lo:2,hi:5,st:.5,d:1,m:[[3.46,'fWAR 3.5',0],[3.97,'vWAR 4.0',1]],c:'Same runs per win and replacement level as fWAR, but built on vERA.'},
+ 'Vicky H+':{p:'Pete Alonso, 2026',lo:60,hi:160,st:20,mid:100,m:[[134,'Vicky H+ 134',1]],c:'Alonso\'s process inputs were 34 points above the league average hitter.'},
+ 'V wOBA':{p:'Pete Alonso, 2026',lo:.3,hi:.42,st:.02,d:3,m:[[.379,'wOBA .379',0],[.382,'V wOBA .382',1],[.402,'xwOBA .402',0]],c:'V wOBA is on the wOBA scale, so it compares directly with wOBA and xwOBA.'},
+ 'xRC+':{p:'Pete Alonso, 2026',lo:100,hi:180,st:20,mid:100,m:[[147.5,'wRC+ 148',0],[162.9,'xRC+ 163',1]],c:'His contact quality was worth about 15 more points than his results.'}
+};
+const COL=['#5BC1C4','#F0B63A','#8BD16B','#FF8A94','#C9B8F5'];
+function fig(e){const W=640,x0=30,x1=610,y=58,X=v=>x0+(v-e.lo)/(e.hi-e.lo)*(x1-x0),d=e.d||0;
+ let s=`<svg viewBox="0 0 ${W} 100"><line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#8F7CCB" stroke-width="2"/>`;
+ for(let v=e.lo;v<=e.hi+1e-9;v+=e.st)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-4}" y2="${y+4}" stroke="#8F7CCB"/><text x="${X(v)}" y="${y+18}" font-size="11" fill="#BDB2DC" text-anchor="middle">${v.toFixed(d)}</text>`;
+ if(e.mid)s+=`<line x1="${X(e.mid)}" x2="${X(e.mid)}" y1="14" y2="${y}" stroke="#5BC1C4" stroke-dasharray="4 3"/><text x="${X(e.mid)+4}" y="${y+34}" font-size="11" fill="#5BC1C4">league average</text>`;
+ [...e.m].sort((a,b)=>a[0]-b[0]).forEach((m,i)=>{const cx=X(m[0]),ly=i%2?22:38,c=m[2]?'#F0B63A':'#5BC1C4';
+  s+=`<line x1="${cx}" x2="${cx}" y1="${ly+4}" y2="${y-7}" stroke="#8F7CCB"/><circle cx="${cx}" cy="${y}" r="6.5" fill="${m[2]?c:'#2B1B52'}" stroke="${c}" stroke-width="2.5"/><text x="${cx}" y="${ly}" font-size="12.5" font-weight="${m[2]?700:600}" fill="${c}" text-anchor="middle">${m[1]}</text>`;});
+ return s+'</svg>';}
+const sg2=(n)=>`<span class="sg"><small>${n}</small><b>Σ</b><small>i=1</small></span>`;
+const zrow=n=>['Z','=',['Σ','add up over all '+n+' inputs',2],['w'+sub('i'),'weight of input i',1],['z'+sub('i'),'z-score of input i',3],'÷',['Σ |w'+sub('i')+'|','total weight, so a missing input rescales the rest',2]];
+const A={
+ 'Vicky P+':[[['Vicky P+','pitcher rating; 100 is the league average',0],'=','100 +','20 ×',['Z','weighted average of the six input z-scores',1]],zrow(6)],
+ 'Vicky H+':[[['Vicky H+','hitter rating; 100 is the league average',0],'=','100 +','20 ×',['Z','weighted average of the seven input z-scores',1]],zrow(7)],
+ 'vpERA':[[['vpERA','the ERA his process stats point to',0],'=',['lgERA','league average ERA',1],'−',['σ'+sub('ERA'),'spread of ERA across pitchers',2],'×',['Z','weighted z-score from Vicky P+',3]]],
+ 'vERA':[[['vERA','run prevention with defense and park removed',0],'= (',['RA9','runs allowed per nine innings',1],'+ 9 ×',[fr('Def Runs','IP'),'runs the defense saved or cost, per inning',2],') × ( 2 −',['PF','park factor; 1.00 is neutral',3],')']],
+ 'vFIP':[[['vFIP','FIP on the runs allowed scale',0],'=',[fr('13 × HR + 3 × (BB + HBP) − 2 × K','IP'),'home runs, walks and strikeouts per inning pitched',1],'+',['vFIP constant','makes league vFIP equal league RA9',2]]],
+ 'vERA-':[[['vERA-','100 is average, lower is better',0],'= 100 ×',[fr('vERA','lgRA9'),'his adjusted runs allowed per nine against the league',1]]],
+ 'vWAR':[[['vWAR','wins above replacement',0],'= [',[fr('lgvERA − vERA','dRPW'),'runs above average per nine, turned into wins',1],'+',['R','replacement level, wins per nine',2],'] ×',[fr('IP','9'),'innings in nine-inning units',3]]],
+ 'V wOBA':[[['V wOBA','the wOBA his process points to',0],'=',['lgwOBA','league wOBA',1],'+',['σ'+sub('wOBA'),'spread of wOBA across hitters',2],'×',['Z','weighted z-score from Vicky H+',3]]],
+ 'xRC+':[[['xRC+','wRC+ built on expected wOBA',0],'= 100 ×',['<span style="font-size:.8em">'+fr('( '+fr('xwOBA − lgwOBA','wOBA scale')+' + lgR/PA ) + ( lgR/PA − PF × lgR/PA )','lgR/PA')+'</span>','expected runs per plate appearance, park adjusted, against the league',1]]]};
+const tkn=a=>typeof a==='string'?`<span class="op">${a}</span><span></span>`:`<span class="tx" style="color:${COL[a[2]%5]}">${a[0]}</span><span class="bl" style="color:${COL[a[2]%5]}"><i class="br"></i><span class="lb">${a[1]}</span></span>`;
+const list=document.getElementById('list');
+list.innerHTML=S.map((s,i)=>{const e=EX[s[0]],rows=A[s[0]]||[],nm=rows.length,ex=s[3].slice(nm||1),used=new Set(rows.flat().filter(x=>typeof x!=='string').map(x=>x[0].replace(/<[^>]+>/g,'')));
+ const hit=a=>{const y=a[0].replace(/<[^>]+>/g,'');return used.has(y)||(y.length>3&&[...used].some(u=>u.includes(y)))||rows.flat().some(x=>typeof x!=='string'&&x[0].replace(/<[^>]+>/g,'').includes(y)&&y.length>3)};
+ const chips=s[5].filter(a=>!hit(a)&&!['Z','w','z'].includes(a[0]));let n=nm;
+ const m=e&&e.m.find(x=>x[2]);
+ return `<div class="item"><div class="gcard" id="g${i}"><div class="logo"><img src="logo-mark.png" alt="">AZ D-Stats<span>Stat definitions</span></div>
+<h3>${s[1].replace(/ \(.*\)/,'')}${s[0]===s[1].replace(/ \(.*\)/,'')?'':`<em>${s[0]}</em>`}</h3>
+<p>${s[2].replace(/^is /,'<i>'+s[0]+'</i> is ')}</p>
+<div class="panel">${rows.map((r,j)=>`<div class="prow"><span class="n">(${j+1})</span><div class="af">${r.map(tkn).join('')}</div></div>`).join('')}</div>
+<div class="eq">${ex.map(f=>Array.isArray(f)?`<div class="ws">${f.map(x=>`<span class="f">${x}</span><span class="n">(${++n})</span>`).join('')}</div>`:`<div><span class="f">${f}</span><span class="n">(${++n})</span></div>`).join('')}</div>${s[4]?`<div class="note">${s[4]}</div>`:''}
+<div class="chips">${chips.map((a,j)=>`<div class="chip"><b style="background:${COL[j%5]}">${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>
+${e?`<figure>${fig(e)}<figcaption><span><b>${e.p}.</b> ${e.c}</span>${m?`<span class="res">${m[1].replace(/ (?=[\d.])/,' = ')}</span>`:''}</figcaption></figure>`:''}</div>
+<div class="btns"><button onclick="dl(${i})">Download Graphic</button><button class="shareBtn" onclick="window._saveMode='share';dl(${i})">Save / Share</button></div></div>`;}).join('');
+function layout(){document.querySelectorAll('.af').forEach(af=>{let z=34;af.style.fontSize=z+'px';while(af.scrollWidth>af.clientWidth+1&&z>18)af.style.fontSize=(--z)+'px';
+ const c=[...af.children];for(let k=0;k<c.length;k+=2){const b=c[k+1].querySelector('.br');if(b)b.style.width=c[k].offsetWidth+'px';}});}
+layout();document.fonts&&document.fonts.ready.then(layout);
+function dl(i){ html2canvas(document.getElementById('g'+i),{scale:2,backgroundColor:null,useCORS:true}).then(c=>saveCanvas(c,S[i][0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png')); }
+</script>
+</body>
+</html>

@@ -7,11 +7,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root{
-    --primary:#A71930;
-    --accent:#33CCCC;
+    --primary:#4B3589;
+    --accent:#36A9AA;
     --light:#DBCEAC;
-    --col1:#111111;
-    --col2:#A71930;
+    --col1:#4B3589;
+    --col2:#1F7A7B;
     --col3:#5A5A5A;
     --col4:#1A5FB4;
     --col5:#2E7D32;
@@ -36,8 +36,8 @@
   h2.pagetitle{margin:0 0 16px 0; font-size:22px;}
   .page-nav{ margin:0 0 16px 0; }
   .page-nav a{
-    display:inline-block; font-size:13px; font-weight:600; color:#3A9098;
-    text-decoration:none; background:#E8F4F6; padding:8px 14px; border-radius:8px;
+    display:inline-block; font-size:13px; font-weight:600; color:#36A9AA;
+    text-decoration:none; background:#E4F6F6; padding:8px 14px; border-radius:8px;
   }
   .page-nav a:hover{ background:#dbe9fa; }
   .layout{
@@ -264,16 +264,16 @@
   #draftBlocks{ margin-top:10px; }
   .yb{ border:1px solid #cfe0e3; border-radius:12px; background:#eef5f7; padding:12px; margin-bottom:12px; }
   .yb .yh{ display:flex; align-items:center; gap:8px; }
-  .yb .yh span{ font-size:12px; font-weight:800; letter-spacing:.06em; color:#3A6A72; }
+  .yb .yh span{ font-size:12px; font-weight:800; letter-spacing:.06em; color:#2A7F80; }
   .yb .yh input{ width:80px; padding:6px; font-size:15px; font-weight:700; }
   .yb .yh .rm{ margin-left:auto; }
   .yb table{ width:100%; border-collapse:collapse; table-layout:fixed; margin-top:8px; }
-  .yb th{ background:none; color:#3A6A72; font-size:11px; text-align:left; padding:0 4px 4px; border-bottom:2px solid #3A9098; font-weight:700; }
+  .yb th{ background:none; color:#2A7F80; font-size:11px; text-align:left; padding:0 4px 4px; border-bottom:2px solid #36A9AA; font-weight:700; }
   .yb td{ padding:4px 3px 0; border:0; text-align:left; font-size:13px; font-weight:400; }
   .yb input, .yb select{ width:100%; padding:6px 4px; border:1px solid #ccc; border-radius:6px; font-size:13px; box-sizing:border-box; margin:0; background:#fff; }
   .yb input[type=checkbox]{ width:auto; }
   .yb .rm{ background:none; border:none; color:#c0392b; font-size:15px; cursor:pointer; padding:0 4px; margin:0; width:auto; }
-  .yb .lnk{ background:none; border:none; color:#3A9098; font-size:13px; font-weight:600; text-decoration:underline; cursor:pointer; padding:0; margin:10px 14px 0 0; width:auto; }
+  .yb .lnk{ background:none; border:none; color:#36A9AA; font-size:13px; font-weight:600; text-decoration:underline; cursor:pointer; padding:0; margin:10px 14px 0 0; width:auto; }
   .yb .adv{ display:none; } .yb .adv.open{ display:block; }
   .yb input[type=number]{ -moz-appearance:textfield; } .yb input[type=number]::-webkit-inner-spin-button, .yb input[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
   .controls.wide{ max-width:480px; flex-basis:480px; }
@@ -484,7 +484,7 @@
               <div class="col-thumb empty" data-col="1" onclick="triggerPhotoUpload(1)"><span class="thumb-placeholder no-export">+ Photo</span></div>
               <div contenteditable="true">COLUMN 1</div>
               <div class="col-controls no-export">
-                <input type="color" class="col-swatch" value="#111111" oninput="setColColor(1,this.value)">
+                <input type="color" class="col-swatch" value="#4B3589" oninput="setColColor(1,this.value)">
                 <button class="col-remove" onclick="removeColumn(1)">×</button>
               </div>
             </td>
@@ -492,7 +492,7 @@
               <div class="col-thumb empty" data-col="2" onclick="triggerPhotoUpload(2)"><span class="thumb-placeholder no-export">+ Photo</span></div>
               <div contenteditable="true">COLUMN 2</div>
               <div class="col-controls no-export">
-                <input type="color" class="col-swatch" value="#A71930" oninput="setColColor(2,this.value)">
+                <input type="color" class="col-swatch" value="#1F7A7B" oninput="setColColor(2,this.value)">
                 <button class="col-remove" onclick="removeColumn(2)">×</button>
               </div>
             </td>
@@ -530,7 +530,7 @@
 <script>
 const LEAGUE_TEAMS = {
   "MLB": {
-    "Arizona Diamondbacks": {primary:"#A71930", accent:"#33CCCC", light:"#DBCEAC"},
+    "Arizona Diamondbacks": {primary:"#4B3589", accent:"#36A9AA", light:"#DBCEAC"},
     "Atlanta Braves": {primary:"#CE1141", accent:"#13274F", light:"#EAAA00"},
     "Baltimore Orioles": {primary:"#DF4601", accent:"#000000", light:"#FFD9B3"},
     "Boston Red Sox": {primary:"#BD3039", accent:"#0C2340", light:"#E3D4AD"},
@@ -560,6 +560,22 @@ const LEAGUE_TEAMS = {
     "Texas Rangers": {primary:"#003278", accent:"#C0111F", light:"#C9D8ED"},
     "Toronto Blue Jays": {primary:"#134A8E", accent:"#1D2D5C", light:"#E8291C"},
     "Washington Nationals": {primary:"#AB0003", accent:"#14225A", light:"#E3D4AD"}
+  },
+  "MLB Alternates": {
+    "Arizona Diamondbacks (Sedona Red Alternate)": {primary:"#A6192E", accent:"#30CED8", light:"#F2C9D0"},
+    "Arizona Diamondbacks (Black Alternate)": {primary:"#000000", accent:"#30CED8", light:"#F2C9D0"}
+  },
+  "MLB City Connect": {
+    "Arizona Diamondbacks (City Connect Purple)": {primary:"#4B3589", accent:"#36A9AA", light:"#DBCEAC"},
+    "Arizona Diamondbacks (City Connect Sand)": {primary:"#000000", accent:"#A71930", light:"#E3D4AD"}
+  },
+  "MLB Historical & Throwbacks": {
+    "Arizona Diamondbacks (2024-present)": {primary:"#010101", accent:"#A6192E", light:"#2CCCD3"},
+    "Arizona Diamondbacks (1998-2006)": {primary:"#5F249F", accent:"#005F61", light:"#C9D8ED"},
+    "Arizona Diamondbacks (Turn Ahead the Clock 1999)": {primary:"#010101", accent:"#005F61", light:"#C9D8ED"}
+  },
+  "MLB Special Events": {
+    "Arizona Diamondbacks (Los D-Backs 2024-present)": {primary:"#010101", accent:"#741220", light:"#2CCCD3"}
   },
   "MLB Leagues": {
     "Major League Baseball": {primary:"#041E42", accent:"#BF0D3E", light:"#C9D8ED"},
@@ -802,7 +818,7 @@ const DEFAULT_ROWS = [
 ];
 
 let colCount = 2;
-const colorPalette = ["#111111","#A71930","#5A5A5A","#1A5FB4","#2E7D32","#6A1B9A","#B26A00","#00796B"];
+const colorPalette = ["#4B3589","#1F7A7B","#5A5A5A","#1A5FB4","#2E7D32","#6A1B9A","#B26A00","#00796B"];
 
 function populateTeamSelect(){
   const sel = document.getElementById('teamSelect');
@@ -1646,6 +1662,29 @@ function applyRatioLayout(card){
   return ()=>{ card.style.width = prevW; rows.forEach(tr=>{ tr.style.height = ''; }); };
 }
 
+// Exported graphic: hide the edit controls and grow each column's headshot and name to fill its header cell
+function fitHeaders(){
+  const row = document.getElementById('headerRow'), cells = Array.from(row.querySelectorAll('td[class^="col-c"]'));
+  const H = row.offsetHeight, undo = [];
+  const set = (el, k, v)=>{ undo.push([el, k, el.style[k]]); el.style[k] = v; };
+  cells.forEach(td=>{ const c = td.querySelector('.col-controls'); if(c) set(c, 'display', 'none'); });
+  cells.forEach(td=>{
+    const thumb = td.querySelector('.col-thumb'), label = td.querySelector('div[contenteditable]');
+    if(!label) return;
+    const cw = td.clientWidth - 16, pad = 28, gap = 10;
+    const hasPic = thumb && thumb.classList.contains('has-photo') && getComputedStyle(thumb).display !== 'none';
+    set(td, 'height', H + 'px'); set(td, 'verticalAlign', 'middle');
+    let S = 0;
+    if(hasPic){ S = Math.min(cw, Math.round(H * 0.56)); set(thumb, 'boxSizing', 'border-box'); set(thumb, 'width', S + 'px'); set(thumb, 'height', S + 'px'); set(thumb, 'marginBottom', gap + 'px'); }
+    const room = H - pad - (hasPic ? S + gap : 0);
+    set(label, 'lineHeight', '1.1');
+    let f = 44; set(label, 'fontSize', f + 'px');
+    while(f > 12 && label.offsetHeight > room){ f -= 1; label.style.fontSize = f + 'px'; }
+    if(hasPic && label.offsetHeight < room * 0.6 && S < cw){ const S2 = Math.min(cw, S + Math.round(room - label.offsetHeight) - 4); thumb.style.width = thumb.style.height = S2 + 'px'; }
+  });
+  return ()=>undo.reverse().forEach(([el, k, v])=>{ el.style[k] = v; });
+}
+
 // export graphic
 function exportPNG(){
   const noExportEls = document.querySelectorAll('.no-export');
@@ -1661,7 +1700,8 @@ function exportPNG(){
   const prevShadow = card.style.boxShadow;
   card.style.boxShadow = 'none';
   const undoRatio = applyRatioLayout(card);
-  const restoreLook = ()=>{ undoRatio(); card.style.boxShadow = prevShadow; card.style.width = prevWidth; };
+  const undoHead = fitHeaders();
+  const restoreLook = ()=>{ undoHead(); undoRatio(); card.style.boxShadow = prevShadow; card.style.width = prevWidth; };
 
   const ew = card.scrollWidth + 8, eh = card.offsetHeight, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const exScale = Math.min(2, 16000 / Math.max(ew, eh), Math.sqrt((ios ? 16e6 : 200e6) / (ew * eh)));
@@ -2059,7 +2099,7 @@ function renderCsvRowList(){
     div.innerHTML =
       '<label style="font-size:13px; font-weight:500; display:flex; align-items:center; gap:8px; cursor:pointer;">' +
       '<input type="checkbox" id="csvRow_' + idx + '" onchange="toggleCsvRowSelection(' + idx + ')">' +
-      '<span id="csvRow_' + idx + '_order" style="font-weight:700; color:#3A9098; width:16px; display:inline-block;"></span>' +
+      '<span id="csvRow_' + idx + '_order" style="font-weight:700; color:#36A9AA; width:16px; display:inline-block;"></span>' +
       escapeHtml(label) +
       '</label>';
     container.appendChild(div);

@@ -79,7 +79,7 @@ var Blog=(function(){
   function single(el){
     var slug=new URLSearchParams(location.search).get('p');
     if(!slug){el.innerHTML='<div class="empty">No post selected.</div>';return}
-    return fetchPost(slug).then(function(p){document.title=(p.meta.title||slug)+' – Sports Stat Tools';el.innerHTML=render(p)+'<a class="readmore" href="blog.html">← All posts</a>';widgets(el)}).catch(function(){el.innerHTML='<div class="empty">Post not found.</div>'});
+    return fetchPost(slug).then(function(p){document.title=(p.meta.title||slug)+' – AZ D-Stats';el.innerHTML=render(p)+'<a class="readmore" href="blog.html">← All posts</a>';widgets(el)}).catch(function(){el.innerHTML='<div class="empty">Post not found.</div>'});
   }
   return{feed:feed,titles:titles,single:single,parse:parse};
 })();

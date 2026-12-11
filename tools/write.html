@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Article Writer</title>
 <style>
-:root{--blue:#3A9098;--blue-dark:#27646B;--blue-tint:#E8F4F6;--blue-gray:#5F7479;--red:#C8202F;--red-tint:#FBE9EB;--green:#4FA82A;--green-dark:#3C8A1E}
+:root{--blue:#36A9AA;--blue-dark:#1F7A7B;--blue-tint:#E4F6F6;--blue-gray:#5F7479;--red:#C8202F;--red-tint:#FBE9EB;--green:#4FA82A;--green-dark:#3C8A1E}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:#f2f1ec;color:#1a1a1a;display:flex;flex-direction:column;border-top:5px solid var(--blue)}
@@ -97,7 +97,7 @@ dialog canvas{width:100%;border:1px solid #ddd6c8;border-radius:4px}
  <span class="sep"></span>
  <button data-a="img">Photo / GIF</button><button data-a="card">Stat Card</button><button data-a="chart">Chart</button>
  <select id="toolSel"><option value="">Embed tool…</option>
-  <option value="statcard.html">Stat Card Builder</option><option value="vickyplus.html">Vicky+ Pitchers</option><option value="hitters.html">Position Players</option><option value="defense.html">Defense</option>
+  <option value="statcard.html">Stat Card Builder</option><option value="vickyplus.html">Pitchers</option><option value="hitters.html">Position Players</option><option value="defense.html">Defense</option>
   <option value="woba.html">wOBA</option><option value="wrc-plus.html">wRC+</option><option value="fip.html">FIP</option><option value="fip-minus.html">FIP-</option><option value="passer-rating.html">Passer Rating</option><option value="nba-shooting.html">NBA Shooting</option></select>
  <button id="socBtn" type="button">Video / X post</button>
  <span class="sep"></span>
@@ -335,7 +335,7 @@ $('fCard').onchange=async function(){var fs=[].slice.call(this.files);this.value
   if(out.length){drawLib();insert('\n\n'+out.join('\n\n')+'\n\n')}};
 function drawLib(){
   Object.keys(urls).forEach(function(k){if(!imgs[k]){URL.revokeObjectURL(urls[k]);delete urls[k]}});
-  var h='';Object.keys(imgs).forEach(function(n){var i=imgs[n];if(n.indexOf('cards/')!==0&&!urls[n])urls[n]=URL.createObjectURL(i.blob);if(n.indexOf('cards/')===0){h+='<div class="thumb"><div style="width:96px;height:64px;border:2px solid #ddd6c8;border-radius:4px;background:#E8F4F6;font-size:11px;overflow:hidden;padding:4px;color:#27646B;font-weight:700">Stat card<br>'+i.title.replace(/</g,'&lt;')+'</div><div class="b"><a data-rm="'+n+'">remove</a></div></div>';return}
+  var h='';Object.keys(imgs).forEach(function(n){var i=imgs[n];if(n.indexOf('cards/')!==0&&!urls[n])urls[n]=URL.createObjectURL(i.blob);if(n.indexOf('cards/')===0){h+='<div class="thumb"><div style="width:96px;height:64px;border:2px solid #ddd6c8;border-radius:4px;background:#E4F6F6;font-size:11px;overflow:hidden;padding:4px;color:#1F7A7B;font-weight:700">Stat card<br>'+i.title.replace(/</g,'&lt;')+'</div><div class="b"><a data-rm="'+n+'">remove</a></div></div>';return}
     h+='<div class="thumb'+(n===cover?' cover':'')+'"><img src="'+urls[n]+'" data-n="'+n+'" title="Click to insert"><div class="b"><a data-cv="'+n+'">'+(n===cover?'cover ✓':'cover')+'</a><a data-rm="'+n+'">remove</a></div><div class="sz">'+kb(i.blob.size)+'</div></div>'});
   $('lib').innerHTML=h;changed();
 }
@@ -423,7 +423,7 @@ function onKey(e){var m=e.ctrlKey||e.metaKey;if(m&&e.key==='s'){e.preventDefault
 VIS.addEventListener('dblclick',function(e){if(e.target.tagName==='IMG'){var v=prompt('Describe this image (alt text)',e.target.getAttribute('alt')||'');if(v!==null){e.target.setAttribute('alt',v);visSync()}}});
 ['title','date','summary'].forEach(function(i){$(i).oninput=changed});T.oninput=changed;
 /* ---------- chart ---------- */
-var COLORS=['#3A9098','#C8202F','#4FA82A','#27646B','#E08A1E'];
+var COLORS=['#36A9AA','#C8202F','#4FA82A','#1F7A7B','#E08A1E'];
 function parseChart(){var rows=$('cData').value.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){return l.split(/\t|,/).map(function(c){return c.trim()})});
   if(!rows.length)return null;var hdr=null;if(rows[0].length>1&&rows[0].slice(1).some(function(c){return c!==''&&isNaN(+c)}))hdr=rows.shift();
   var n=Math.max.apply(null,rows.map(function(r){return r.length}))-1;if(n<1||!rows.length)return null;
@@ -431,7 +431,7 @@ function parseChart(){var rows=$('cData').value.split('\n').map(function(l){retu
   return{labels:rows.map(function(r){return r[0]}),series:series};}
 function drawChart(cv,d,type,title){
   var W=cv.width,H=cv.height,x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle='#27646B';x.fillRect(0,0,W,10);
+  x.fillStyle='#1F7A7B';x.fillRect(0,0,W,10);
   if(!d){x.fillStyle='#999';x.font='28px sans-serif';x.fillText('Enter data to preview',40,H/2);return}
   var top=title?90:50,multi=d.series.length>1&&d.series[0].name,bot=multi?60:40,L=type==='hbar'?200:90,R=40;
   if(title){x.fillStyle='#1a1a1a';x.font='bold 40px Segoe UI,Arial,sans-serif';x.fillText(title,40,66)}
@@ -469,15 +469,15 @@ function words(){return (T.value.replace(/<[^>]+>|!\[[^\]]*\]\([^)]*\)/g,' ').ma
 function bodyHTML(){
   var h=marked.parse(T.value,{gfm:true});
   h=h.replace(/(src|poster)="images\/([^"]+)"/g,function(m,a,n){return urls[n]?a+'="'+urls[n]+'"':m});
-  h=h.replace(/<div class="embed"><iframe src="([^"]+)"[^>]*><\/iframe><\/div>/g,'<div class="embed" style="padding:26px;text-align:center;color:#27646B;font-weight:700">Live tool: $1<br><small style="color:#777;font-weight:400">(appears on the site)</small></div>');
-  h=h.replace(SOC,function(m,u){return '<div class="embed" style="padding:26px;text-align:center;color:#27646B;font-weight:700">'+esc(socLabel(u))+'<br><small style="color:#777;font-weight:400">(appears on the site)</small></div>'});
-  h=h.replace(/<div class="statcard" data-src="([^"]+)"><\/div>/g,function(m,n){var t=imgs[n]?imgs[n].title:n;return '<div class="embed" style="padding:26px;text-align:center;color:#27646B;font-weight:700">Stat card: '+String(t).replace(/</g,'&lt;')+'<br><small style="color:#777;font-weight:400">(renders on the site)</small></div>'});
+  h=h.replace(/<div class="embed"><iframe src="([^"]+)"[^>]*><\/iframe><\/div>/g,'<div class="embed" style="padding:26px;text-align:center;color:#1F7A7B;font-weight:700">Live tool: $1<br><small style="color:#777;font-weight:400">(appears on the site)</small></div>');
+  h=h.replace(SOC,function(m,u){return '<div class="embed" style="padding:26px;text-align:center;color:#1F7A7B;font-weight:700">'+esc(socLabel(u))+'<br><small style="color:#777;font-weight:400">(appears on the site)</small></div>'});
+  h=h.replace(/<div class="statcard" data-src="([^"]+)"><\/div>/g,function(m,n){var t=imgs[n]?imgs[n].title:n;return '<div class="embed" style="padding:26px;text-align:center;color:#1F7A7B;font-weight:700">Stat card: '+String(t).replace(/</g,'&lt;')+'<br><small style="color:#777;font-weight:400">(renders on the site)</small></div>'});
   return h;
 }
 function render(){
   var t=$('title').value||'Untitled',w=words(),rt=Math.max(1,Math.round(w/220));
   var cv=cover&&urls[cover]?'<img class="cover" src="'+urls[cover]+'">':'';
-  var doc='<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--blue:#3A9098;--blue-dark:#27646B;--blue-tint:#E8F4F6;--red:#C8202F;--red-tint:#FBE9EB;--green:#4FA82A}'+BLOGCSS+'</style></head><body><div class="blog-wrap"><article class="post"><h2 class="ptitle"><a>'+t.replace(/</g,'&lt;')+'</a></h2><div class="meta">'+($('date').value?fmtDate($('date').value):'')+' · '+rt+' min read</div>'+cv+'<div class="body">'+bodyHTML()+'</div></article></div></body></html>';
+  var doc='<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--blue:#36A9AA;--blue-dark:#1F7A7B;--blue-tint:#E4F6F6;--red:#C8202F;--red-tint:#FBE9EB;--green:#4FA82A}'+BLOGCSS+'</style></head><body><div class="blog-wrap"><article class="post"><h2 class="ptitle"><a>'+t.replace(/</g,'&lt;')+'</a></h2><div class="meta">'+($('date').value?fmtDate($('date').value):'')+' · '+rt+' min read</div>'+cv+'<div class="body">'+bodyHTML()+'</div></article></div></body></html>';
   var pf=$('pf'),sy=0;try{sy=pf.contentWindow.scrollY}catch(e){}
   pf.srcdoc=doc;pf.onload=function(){try{pf.contentWindow.scrollTo(0,sy)}catch(e){}};
   $('info').textContent=w+' words · '+rt+' min';

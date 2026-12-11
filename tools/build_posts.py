@@ -33,5 +33,5 @@ items = ''.join('<item><title>%s</title><link>post.html?p=%s</link><pubDate>%s</
     html.escape(p['title']), p['slug'],
     format_datetime(datetime.strptime(p['date'], '%Y-%m-%d').replace(tzinfo=timezone.utc)) if re.match(r'\d{4}-\d\d-\d\d$', p['date']) else '',
     html.escape(p['summary'])) for p in posts)
-(root / 'feed.xml').write_text('<?xml version="1.0"?><rss version="2.0"><channel><title>Sports Stat Tools</title><link>index.html</link><description>Blog</description>%s</channel></rss>' % items, encoding='utf-8')
+(root / 'feed.xml').write_text('<?xml version="1.0"?><rss version="2.0"><channel><title>AZ D-Stats</title><link>index.html</link><description>Blog</description>%s</channel></rss>' % items, encoding='utf-8')
 print('indexed %d posts' % len(posts))
