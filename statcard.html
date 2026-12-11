@@ -1664,24 +1664,27 @@ function applyRatioLayout(card){
 
 // Exported graphic: hide the edit controls and grow each column's headshot and name to fill its header cell
 function fitHeaders(){
-  const row = document.getElementById('headerRow'), cells = Array.from(row.querySelectorAll('td[class^="col-c"]'));
-  const H = row.offsetHeight, undo = [];
+  const row = document.getElementById('headerRow'), H = row.offsetHeight, undo = [];
   const set = (el, k, v)=>{ undo.push([el, k, el.style[k]]); el.style[k] = v; };
+  const cells = Array.from(row.querySelectorAll('td[class^="col-c"]'));
   cells.forEach(td=>{ const c = td.querySelector('.col-controls'); if(c) set(c, 'display', 'none'); });
-  cells.forEach(td=>{
+  const items = cells.map(td=>{
     const thumb = td.querySelector('.col-thumb'), label = td.querySelector('div[contenteditable]');
-    if(!label) return;
-    const cw = td.clientWidth - 16, pad = 28, gap = 10;
-    const hasPic = thumb && thumb.classList.contains('has-photo') && getComputedStyle(thumb).display !== 'none';
-    set(td, 'height', H + 'px'); set(td, 'verticalAlign', 'middle');
-    let S = 0;
-    if(hasPic){ S = Math.min(cw, Math.round(H * 0.56)); set(thumb, 'boxSizing', 'border-box'); set(thumb, 'width', S + 'px'); set(thumb, 'height', S + 'px'); set(thumb, 'marginBottom', gap + 'px'); }
-    const room = H - pad - (hasPic ? S + gap : 0);
-    set(label, 'lineHeight', '1.1');
-    let f = 44; set(label, 'fontSize', f + 'px');
-    while(f > 12 && label.offsetHeight > room){ f -= 1; label.style.fontSize = f + 'px'; }
-    if(hasPic && label.offsetHeight < room * 0.6 && S < cw){ const S2 = Math.min(cw, S + Math.round(room - label.offsetHeight) - 4); thumb.style.width = thumb.style.height = S2 + 'px'; }
-  });
+    return label && { td, thumb, label, pic: !!(thumb && thumb.classList.contains('has-photo') && getComputedStyle(thumb).display !== 'none') };
+  }).filter(Boolean);
+  if(!items.length) return ()=>{};
+  const gap = 10, withPic = items.some(i=>i.pic), cw = Math.min(...items.map(i=>i.td.clientWidth - 16));
+  let S = withPic ? Math.min(cw, Math.round(H * 0.56)) : 0;
+  const sizePics = ()=>items.forEach(i=>{ if(!i.pic) return; set(i.thumb, 'boxSizing', 'border-box'); set(i.thumb, 'width', S + 'px'); set(i.thumb, 'height', S + 'px'); set(i.thumb, 'marginBottom', gap + 'px'); });
+  const setFont = f=>items.forEach(i=>{ i.label.style.fontSize = f + 'px'; });
+  items.forEach(i=>{ set(i.td, 'height', H + 'px'); set(i.td, 'verticalAlign', 'top'); set(i.td, 'paddingTop', '0px'); set(i.td, 'paddingBottom', '0px'); set(i.label, 'lineHeight', '1.1'); set(i.label, 'fontSize', '44px'); });
+  const tall = ()=>Math.max(...items.map(i=>i.label.offsetHeight));
+  sizePics();
+  let room = H - 28 - (withPic ? S + gap : 0), f = 44;
+  while(f > 12 && tall() > room){ f -= 1; setFont(f); }
+  if(withPic && tall() < room * 0.6 && S < cw){ S = Math.min(cw, S + Math.round(room - tall()) - 4); sizePics(); room = H - 28 - S - gap; while(f > 12 && tall() > room){ f -= 1; setFont(f); } }
+  const top = Math.max(0, Math.round((H - (withPic ? S + gap : 0) - tall()) / 2));
+  items.forEach(i=>{ i.td.style.paddingTop = top + 'px'; });
   return ()=>undo.reverse().forEach(([el, k, v])=>{ el.style[k] = v; });
 }
 
