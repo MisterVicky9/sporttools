@@ -56,6 +56,7 @@ body{margin:0;background:#f2f1ec;color:#1a1a1a;font-family:'Times New Roman',Tim
 #lbs{display:contents}
 .lb{background:#fff;border:1px solid #ddd6c8;border-top:4px solid var(--blue);border-radius:6px;padding:14px 16px;min-width:0;box-sizing:border-box}
 .lb h3{margin:0 0 8px;font-size:19px;color:var(--blue-dark)}
+.lb p.q{margin:-4px 0 6px;font-size:13px;color:#777}
 .lb table{width:100%;border-collapse:collapse}.lb th{text-align:left;font-size:13px;color:#fff;background:var(--plum);padding:4px}
 .lb td{padding:5px 4px;border-bottom:1px solid #e3ddd0}.lb .n{text-align:right}.lb .r{color:#888;width:22px}
 .lb a.more{display:inline-block;margin-top:8px;font-weight:700;color:var(--blue-dark)}

@@ -22,6 +22,7 @@
   <div class="panel">
     <div class="row">
       <label class="l" for="team">Team:</label><select id="team"></select>
+      <label class="l" for="div">League/Division:</label><select id="div"></select>
       <label class="chk" id="splitTeamsBox"><input type="checkbox" id="splitTeams" checked> Split Teams</label>
       <label class="l" for="role">Positional Split:</label>
       <select id="role"><option value="all">All Pitching</option><option value="sp">Starters</option><option value="rp">Relievers</option></select>
@@ -70,7 +71,7 @@
   function opts(){
     var single=$('single').value, from=parseInt($('from').value), to=parseInt($('to').value);
     if(single){ from=to=parseInt(single); } else if(from>to){ var t=from; from=to; to=t; }
-    return {mode:mode==='team'?'team':'player', from:from, to:to, team:$('team').value, splitTeams:$('splitTeams').checked,
+    return {mode:mode==='team'?'team':'player', from:from, to:to, team:$('team').value, div:$('div').value, splitTeams:$('splitTeams').checked,
             splitSeasons:$('splitSeasons').checked, role:$('role').value, minIP:parseFloat($('minIP').value)||0, maxIP:($('maxIP').value===''?null:parseFloat($('maxIP').value)), q:$('q').value.trim(), cand:$('cand').value, gap:parseFloat($('gap').value)||0, qual:$('qual').checked};
   }
   function gapOf(r){ var e=CTX.hasERA? r.raw[CTX.idx.ERA] : null; return e==null||r.VE==null? null : e-r.VE; }
@@ -136,10 +137,11 @@
     PK=new VPUI.Picker(CTX,render,{key:'vp_cols_pit_v4', loadouts:LOADOUTS.pitchers, defaults:function(c){ return LOADOUTS.pitchers.Default.filter(function(n){ return n in c.meta; }); }});
     var ys=SC.seasons.slice().reverse(), opt=function(a){ return a.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join(''); };
     $('team').innerHTML='<option value="all">All Teams</option>'+SC.teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
+    $('div').innerHTML=VPUI.DIV_OPTS;
     $('single').innerHTML='<option value="">Select</option>'+opt(ys); $('single').value=String(ys[0]);
     $('from').innerHTML=opt(SC.seasons); $('to').innerHTML=opt(ys); $('from').value=String(SC.seasons[0]); $('to').value=String(ys[0]);
     if(!CTX.recs.some(function(r){return 'Team' in CTX.idx;})) $('team').disabled=true;
-    ['team','splitTeams','role','single','from','to','splitSeasons','minIP','maxIP','q','cand','gap','qual'].forEach(function(id){
+    ['team','div','splitTeams','role','single','from','to','splitSeasons','minIP','maxIP','q','cand','gap','qual'].forEach(function(id){
       $(id).addEventListener('input',function(){
         if(id==='from'||id==='to') $('single').value=''; limit=250;
         if(id==='cand' && $('cand').value!=='all'){ sortKey='VG'; sortDir=$('cand').value==='up'?'desc':'asc'; }

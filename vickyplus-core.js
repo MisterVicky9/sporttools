@@ -142,6 +142,7 @@ var VP = (function(){
     var S=sc.recs.filter(function(r){
       if(r.Season<o.from || r.Season>o.to) return false;
       if(o.team && o.team!=='all' && r.Team!==o.team) return false;
+      if(o.div && o.div!=='all' && typeof VPUI!=='undefined' && !VPUI.inDiv(o.div,r.Team)) return false;
       if(o.role && o.role!=='all' && r.role!==o.role) return false;
       return true;
     });

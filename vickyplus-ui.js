@@ -315,5 +315,8 @@ var VPUI = (function(){
     var mk=function(t,id,fn,on){ var x=document.createElement('button'); x.type='button'; x.className='btn secondary'; x.id=id; x.textContent=t; x.onclick=function(){ fn(); [].forEach.call(document.querySelectorAll('#tbl td.sel input'),function(c){ c.checked=on; }); }; return x; };
     b.after(mk('Select all','selAllBtn',all,true),mk('Select none','selNoneBtn',none,false));
   }
-  return {qualNeed:qualNeed, StatFilter:StatFilter, selectTools:selectTools, statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
+  var DIVS={'AL East':['BAL','BOS','NYY','TBR','TOR'],'AL Central':['CHW','CLE','DET','KCR','MIN'],'AL West':['ATH','OAK','HOU','LAA','SEA','TEX'],'NL East':['ATL','MIA','NYM','PHI','WSN'],'NL Central':['CHC','CIN','MIL','PIT','STL'],'NL West':['ARI','COL','LAD','SDP','SFG']};
+  function inDiv(d,t){ if(!d||d==='all') return true; for(var k in DIVS) if((d.length===2? k.slice(0,2)===d : k===d) && DIVS[k].indexOf(t)>=0) return true; return false; }
+  var DIV_OPTS='<option value="all">All MLB</option><option value="AL">American League</option><option value="NL">National League</option>'+Object.keys(DIVS).map(function(k){ return '<option>'+k+'</option>'; }).join('');
+  return {inDiv:inDiv, DIV_OPTS:DIV_OPTS, qualNeed:qualNeed, StatFilter:StatFilter, selectTools:selectTools, statChart:statChart, $:$, esc:esc, dataCol:dataCol, sortRows:sortRows, drawTable:drawTable, downloadCSV:downloadCSV, Picker:Picker, PICKER_HTML:PICKER_HTML, inputsNote:inputsNote, teamName:teamName, buildCardState:buildCardState, launchCard:launchCard};
 })();

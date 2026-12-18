@@ -27,8 +27,9 @@
   el.onpointerup=el.onpointercancel=function(e){if(!P[e.pointerId])return;delete P[e.pointerId];if(mv<8&&!Object.keys(P).length){var n=Date.now();if(n-tp<350){lb.s>1?(lb.s=1,lb.x=lb.y=0,ap()):zoom(2.5,e.clientX,e.clientY);tp=0}else tp=n}}
   show();run();
   fetch('leaders.json').then(function(r){return r.json()}).then(function(d){
-    var h='';[['hitters','Position Players','hitters.html'],['pitchers','Pitchers','vickyplus.html']].forEach(function(s){var x=d[s[0]];
-      h+='<div class="lb"><h3>'+s[1]+', '+x.season+'</h3><table><tr><th></th>'+x.cols.map(function(c,k){return '<th'+(k>1?' class="n"':'')+'>'+c+'</th>'}).join('')+'</tr>'+
-        x.rows.map(function(r,n){return '<tr><td class="r">'+(n+1)+'</td>'+r.map(function(v,k){return '<td'+(k>1?' class="n"':'')+'>'+(k>1?(+v).toFixed(x.cols[k]==='vERA'?2:1):v)+'</td>'}).join('')+'</tr>'}).join('')+'</table><a class="more" href="'+s[2]+'">Full leaderboard</a></div>'});
+    function fmt(v,f){if(v==null)return '';if(f==='p')return (v*100).toFixed(1)+'%';if(f==='a')return v.toFixed(3).replace(/^0/,'');return v.toFixed(f)}
+    var h='';[['hitters','Position Players','hitters.html'],['pitchers','Pitchers','vickyplus.html']].forEach(function(s){var x=d[s[0]],n=x.stats.length,a=Math.floor(Math.random()*n),b=(a+1+Math.floor(Math.random()*(n-1)))%n,A=x.stats[a],B=x.stats[b];
+      h+='<div class="lb"><h3>'+s[1]+', '+x.season+'</h3>'+(A[3]?'<p class="q">Min '+x.min+' '+x.q+'</p>':'')+'<table><tr><th></th><th>Name</th><th>Team</th><th class="n">'+A[0]+'</th><th class="n">'+B[0]+'</th></tr>'+
+        x.top[A[0]].map(function(p,k){p=x.players[p];return '<tr><td class="r">'+(k+1)+'</td><td>'+p[0]+'</td><td>'+p[1]+'</td><td class="n">'+fmt(p[2+a],A[1])+'</td><td class="n">'+fmt(p[2+b],B[1])+'</td></tr>'}).join('')+'</table><a class="more" href="'+s[2]+'">Full leaderboard</a></div>'});
     document.getElementById('lbs').innerHTML=h}).catch(function(){});
 })();
