@@ -55,7 +55,7 @@
     var idCol='PlayerId' in idx?'PlayerId':('MLBAMID' in idx?'MLBAMID':null);
     CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
     RECS=data.rows.map(function(raw){
-      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
+      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, Pos:'Pos' in idx?raw[idx.Pos]:'', id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
       r.SeasonLabel=String(r.Season); return r;
     });
   }

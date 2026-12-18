@@ -52,7 +52,7 @@
     var idCol='PlayerId' in idx?'PlayerId':('MLBAMID' in idx?'MLBAMID':null);
     CTX={columns:data.columns, meta:meta, idx:idx, idCol:idCol, feats:[]};
     RECS=data.rows.map(function(raw){
-      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
+      var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0, Pos:'Pos' in idx?raw[idx.Pos]:'', id:String(idCol?raw[idx[idCol]]:raw[idx.Name])};
       r.SeasonLabel=String(r.Season); return r;
     });
   }
@@ -78,7 +78,7 @@
   var POP=null, SP={};
   function popFor(s){
     if(!POP){ var m={}; RECS.forEach(function(r){ var k=r.id+'|'+r.Season; (m[k]=m[k]||[]).push(r); });
-      POP={}; Object.keys(m).forEach(function(k){ var g=m[k], t=g.length===1?g[0]:combine(g); if(t.PA>=100) (POP[t.Season]=POP[t.Season]||[]).push(t); }); }
+      POP={}; Object.keys(m).forEach(function(k){ var g=m[k], t=g.length===1?g[0]:combine(g); if(t.PA>=100 && t.raw[CTX.idx.Pos]!=='P') (POP[t.Season]=POP[t.Season]||[]).push(t); }); }
     return POP[s]||[];
   }
   var ADAPT={

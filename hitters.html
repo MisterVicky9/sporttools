@@ -72,7 +72,7 @@
       var r={raw:raw, mlbam:raw[idx.MLBAMID], Name:raw[idx.Name], Season:raw[idx.Season], Team:'Team' in idx?raw[idx.Team]:'', PA:'PA' in idx?(raw[idx.PA]||0):0,
              id: idCol? raw[idx[idCol]] : raw[idx.Name], Pos: 'Pos' in idx ? raw[idx.Pos] : ''};
       r.SeasonLabel=String(r.Season); r.teams={}; r.teams[r.Team]=1; return r;
-    });
+    }).filter(function(r){ return r.Pos!=='P'; });
   }
 
   // combine several seasons of one player into one row: sums, PA-weighted means, maxes; info from the latest season
